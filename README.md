@@ -10,24 +10,7 @@ A home appliance repair service has 10 visits tomorrow, 3 technicians and 4 peop
 
 ## How it works
 
-```mermaid
-flowchart LR
-  S([start]) --> N[next customer]
-  N -->|someone to call| C[1. calling agent]
-  C -->|no answer or wrong key, first time| C
-  C -->|cancelled, or second failure| N
-  C -->|confirm or reschedule| D[2. detail agent]
-  D -->|something is missing| D
-  D -->|customer asked a question| F[FAQ agent, RAG]
-  F --> N
-  F -->|details still missing| D
-  D -->|complete, unclear or danger| N
-  N -->|nobody left| P[3. decision agent]
-  P -->|slot offered to a waiting customer| N
-  P -->|open cases| H[human handoff]
-  H --> P
-  P -->|done| E([finish])
-```
+![The LangGraph graph: three agents, the FAQ agent and the human handoff](docs/graph.svg)
 
 | Part | File | What it does |
 |---|---|---|
