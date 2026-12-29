@@ -91,16 +91,22 @@ def set_do_not_call(customer_id: str, value: bool = True) -> None:
         pg.execute("UPDATE customers SET do_not_call = %s WHERE id = %s", (value, customer_id))
 
 
-def save_run(state: dict) -> None:
-    """Final schedule to PostgreSQL in one transaction, then the documents of each call to MongoDB."""
-    run_id = state["run_id"]
-    with postgres() as pg:          # if any insert breaks a rule, the whole new schedule is undone and the old one stays
+def save_schedule(state: dict) -> None:
+    """One transaction: if any insert breaks a rule, the whole new schedule is undone and the old one stays."""
+    with postgres() as pg:
         pg.execute("DELETE FROM schedule WHERE service_date = %s", (TOMORROW,))
         for cid, place in state["assigned"].items():
             technician, slot = place.split("|")
             d = state["decisions"][cid]
             pg.execute("INSERT INTO schedule VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                       (TOMORROW, technician, slot, cid, d["decision"], d["reason"], run_id))
+                       (TOMORROW, technician, slot, cid, d["decision"], d["reason"], state["run_id"]))
+
+
+def save_run(state: dict, full_day: bool) -> None:
+    """Final schedule to PostgreSQL, then the documents of each call to MongoDB."""
+    run_id = state["run_id"]
+    if full_day:                    # a call to one customer must not replace the schedule of the whole day
+        save_schedule(state)
 
     db, now = mongo(), datetime.now(timezone.utc)
     cases = {}
@@ -125,13 +131,13 @@ def report() -> None:
     with postgres() as pg:
         for r in pg.execute(sql).fetchall():
             print(f"{r['technician']:<13} {r['slot']}  {r['customer'] or '-':<15} {r['decision']:<10} {r['reason'] or ''}")
-    db = mongo()
-    last = db.decision_logs.find_one(sort=[("saved_at", -1)])
-    if not last:
-        sys.exit("No run is saved yet.")
+        planned = pg.execute("SELECT run_id FROM schedule ORDER BY service_date DESC LIMIT 1").fetchone()
+    if not planned:
+        sys.exit("No full day is saved yet. Run: python -m voice_agent simulate")
+    db, run_id = mongo(), planned["run_id"]     # the documents of the same run as the schedule above
     print("\nMongoDB, one saved document from extractions")
-    print(json.dumps(db.extractions.find_one({"run_id": last["run_id"]}, {"_id": 0}), ensure_ascii=False, indent=2, default=str))
-    query = {"run_id": last["run_id"], **HUMAN_CASES}
+    print(json.dumps(db.extractions.find_one({"run_id": run_id}, {"_id": 0}), ensure_ascii=False, indent=2, default=str))
+    query = {"run_id": run_id, **HUMAN_CASES}
     print(f"\nMongoDB, cases sent to a human\ndb.decision_logs.find({json.dumps(query)})")
     for doc in db.decision_logs.find(query).sort("customer_id"):
         for case in doc["human_cases"]:

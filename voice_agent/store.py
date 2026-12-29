@@ -37,6 +37,6 @@ def set_do_not_call(customer_id: str, value: bool = True) -> None:
         databases.set_do_not_call(customer_id, value)
 
 
-def save_run(state: dict) -> None:
+def save_run(state: dict, full_day: bool) -> None:
     if USE_DATABASES:
-        databases.save_run(state)
+        databases.save_run(state, full_day)

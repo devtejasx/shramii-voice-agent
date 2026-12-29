@@ -38,6 +38,16 @@ def test_slot_outside_the_technicians_hours_is_refused(pg):
         pg.execute(ROW, ("T2", "14-16", "B05"))
 
 
+def test_a_call_to_one_customer_does_not_replace_the_schedule(monkeypatch):
+    saved = []
+    monkeypatch.setattr(databases, "save_schedule", saved.append)
+    state = {"run_id": "pytest", "assigned": {}, "decisions": {}, "handoffs": [], "human": {}, "calls": {}}
+    databases.save_run(state, full_day=False)
+    assert saved == []
+    databases.save_run(state, full_day=True)
+    assert saved == [state]
+
+
 def test_saved_responses_survive_a_repeat():
     for outcome in ("wrong_key", "confirmed"):
         databases.save_response("pytest", "B01", "menu", 1, "1", outcome)

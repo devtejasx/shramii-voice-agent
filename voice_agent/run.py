@@ -56,7 +56,7 @@ def save_output(state: dict) -> str:
     """A full day goes to result.json and schedule.md. A run with only some customers must not overwrite it."""
     full = set(BOOKINGS) <= set(state["calls"])
     json_name, table_name = ("result.json", "schedule.md") if full else ("partial.json", "partial.md")
-    save_run(state)                 # PostgreSQL and MongoDB
+    save_run(state, full)           # PostgreSQL and MongoDB
     OUTPUT.mkdir(exist_ok=True)     # the same result as files, easy to read on GitHub
     result = {"run_id": state["run_id"], "schedule": schedule_rows(state), "decisions": state["decisions"],
               "human_queue": state["handoffs"], "calls": state["calls"], "responses": read_responses(state["run_id"])}

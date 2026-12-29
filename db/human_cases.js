@@ -1,4 +1,4 @@
-// Cases sent to a human in the latest run:  mongosh "mongodb://127.0.0.1:27018/homefix" db/human_cases.js
+// Cases sent to a human in the latest run (a full day or a single call):  mongosh "mongodb://127.0.0.1:27018/homefix" db/human_cases.js
 const last = db.decision_logs.findOne({}, {}, { sort: { saved_at: -1 } });
 printjson(db.decision_logs.find(
   { run_id: last.run_id, sent_to_human: true },
