@@ -1,0 +1,14 @@
+[
+  {"q": "Is there any guarantee on the work?", "source": "faq-3"},
+  {"q": "Can I pay by UPI?", "source": "faq-4", "language": "hi"},
+  {"q": "Can a technician come on Sunday?", "source": "faq-1", "language": "hi"},
+  {"q": "How much does it cost to refill gas in my AC?", "source": "price-3"},
+  {"q": "What is the price of a new geyser heating element?", "source": "price-8"},
+  {"q": "Will I be charged if I cancel the visit?", "source": "faq-5"},
+  {"q": "How long will the repair take?", "source": "faq-8"},
+  {"q": "What does a washing machine motor replacement cost?", "source": null},
+  {"q": "Do you buy old refrigerators?", "source": null},
+  {"q": "Do you give a discount for senior citizens?", "source": null},
+  {"q": "Can I get my old parts exchanged for cash?", "source": null},
+  {"q": "What is the mobile number of the technician?", "source": null}
+]

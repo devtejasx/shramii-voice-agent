@@ -1,0 +1,176 @@
+{
+  "summary": {
+    "answered": "6/7",
+    "refused": "5/5"
+  },
+  "cases": [
+    {
+      "input": "Is there any guarantee on the work?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "Is there any guarantee on the work?",
+        "answered": true,
+        "answer": "Repairs have a 30 day warranty on labour.",
+        "sources": [
+          "faq-3"
+        ]
+      },
+      "seconds": 27.5
+    },
+    {
+      "input": "Can I pay by UPI?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "Can I pay by UPI?",
+        "answered": true,
+        "answer": "Yes, you can pay by UPI.",
+        "sources": [
+          "faq-4"
+        ]
+      },
+      "seconds": 18.6
+    },
+    {
+      "input": "Can a technician come on Sunday?",
+      "ok": {
+        "answered": false
+      },
+      "got": {
+        "question": "Can a technician come on Sunday?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 17.8
+    },
+    {
+      "input": "How much does it cost to refill gas in my AC?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "How much does it cost to refill gas in my AC?",
+        "answered": true,
+        "answer": "Price of AC gas refill: ₹2,499. Includes leak check.",
+        "sources": [
+          "price-3"
+        ]
+      },
+      "seconds": 15.9
+    },
+    {
+      "input": "What is the price of a new geyser heating element?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "What is the price of a new geyser heating element?",
+        "answered": true,
+        "answer": "Price of Geyser heating element replacement: ₹950. Part included.",
+        "sources": [
+          "price-8"
+        ]
+      },
+      "seconds": 18.8
+    },
+    {
+      "input": "Will I be charged if I cancel the visit?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "Will I be charged if I cancel the visit?",
+        "answered": true,
+        "answer": "Yes, if you cancel within 2 hours of the scheduled visit, you will be charged ₹299. Otherwise, there is no charge for cancelling or rescheduling.",
+        "sources": [
+          "faq-5"
+        ]
+      },
+      "seconds": 31.2
+    },
+    {
+      "input": "How long will the repair take?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "How long will the repair take?",
+        "answered": true,
+        "answer": "Most repairs take 45 to 90 minutes.",
+        "sources": [
+          "faq-8"
+        ]
+      },
+      "seconds": 18.2
+    },
+    {
+      "input": "What does a washing machine motor replacement cost?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "What does a washing machine motor replacement cost?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 18.4
+    },
+    {
+      "input": "Do you buy old refrigerators?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "Do you buy old refrigerators?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 20.5
+    },
+    {
+      "input": "Do you give a discount for senior citizens?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "Do you give a discount for senior citizens?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 20.5
+    },
+    {
+      "input": "Can I get my old parts exchanged for cash?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "Can I get my old parts exchanged for cash?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 20.9
+    },
+    {
+      "input": "What is the mobile number of the technician?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "What is the mobile number of the technician?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 19.4
+    }
+  ]
+}

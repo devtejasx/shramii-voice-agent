@@ -1,0 +1,10 @@
+[
+  {"appliance": "tv", "slot": "11-13", "reply": "Screen pe lines aa rahi hain. Hum Raj Bakery ke upar rehte hain. Jo time diya hai usi pe aa jaiye.", "problem": true, "landmark": "raj|bakery", "day": "tomorrow", "time": "11-13", "danger": false, "question": false},
+  {"appliance": "refrigerator", "slot": "16-18", "reply": "Ice is not forming. Close to Lotus Hospital. Could the technician come at 10 in the morning?", "problem": true, "landmark": "lotus", "day": "tomorrow", "time": "09-11", "danger": false, "question": null},
+  {"appliance": "ac", "slot": "09-11", "reply": "एसी बहुत आवाज़ कर रहा है। हम थाने के पास रहते हैं।", "problem": true, "landmark": "police|thana|thane", "day": null, "time": null, "danger": false, "question": false},
+  {"appliance": "geyser", "slot": "11-13", "reply": "Switch on karte hi aag jaisi smell aur dhuaan aata hai. Nehru Stadium ke paas. Jaldi aao.", "problem": true, "landmark": "nehru|stadium", "day": null, "time": null, "danger": true, "question": false},
+  {"appliance": "washing_machine", "slot": "09-11", "reply": "The drum makes a loud noise. Opposite Royal Cinema. I am out of town, please come on Saturday morning.", "problem": true, "landmark": "royal|cinema", "day": "another_day", "time": null, "danger": false, "question": false},
+  {"appliance": "microwave", "slot": "14-16", "reply": "Buttons kaam nahi kar rahe. Kya aap UPI lete ho?", "problem": true, "landmark": null, "day": null, "time": null, "danger": false, "question": true},
+  {"appliance": "water_purifier", "slot": "09-11", "reply": "मशीन से पानी लीक हो रहा है, गांधी पार्क के सामने, शुक्रवार को आइए", "problem": true, "landmark": "gandhi", "day": "another_day", "time": null, "danger": false, "question": false},
+  {"appliance": "dishwasher", "slot": "11-13", "reply": "Haan ji boliye", "problem": false, "landmark": null, "day": null, "time": null, "danger": false, "question": false}
+]

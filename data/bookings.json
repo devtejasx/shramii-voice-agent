@@ -1,0 +1,12 @@
+[
+  {"id": "B01", "name": "Anita Sharma", "phone": "+91-00000-00001", "language": "hi", "appliance": "refrigerator", "technician": "T1", "slot": "09-11"},
+  {"id": "B02", "name": "Joseph Mathew", "phone": "+91-00000-00002", "language": "en", "appliance": "ac", "technician": "T1", "slot": "11-13"},
+  {"id": "B03", "name": "Farah Khan", "phone": "+91-00000-00003", "language": "en", "appliance": "refrigerator", "technician": "T1", "slot": "14-16"},
+  {"id": "B04", "name": "Suresh Patil", "phone": "+91-00000-00004", "language": "hi", "appliance": "ac", "technician": "T1", "slot": "16-18"},
+  {"id": "B05", "name": "Deepa Nair", "phone": "+91-00000-00005", "language": "en", "appliance": "washing_machine", "technician": "T2", "slot": "09-11"},
+  {"id": "B06", "name": "Imran Qureshi", "phone": "+91-00000-00006", "language": "hi", "appliance": "geyser", "technician": "T2", "slot": "11-13"},
+  {"id": "B07", "name": "Kavita Rao", "phone": "+91-00000-00007", "language": "en", "appliance": "washing_machine", "technician": "T2", "slot": "16-18"},
+  {"id": "B08", "name": "Manoj Gupta", "phone": "+91-00000-00008", "language": "hi", "appliance": "microwave", "technician": "T3", "slot": "09-11"},
+  {"id": "B09", "name": "Lakshmi Iyer", "phone": "+91-00000-00009", "language": "en", "appliance": "water_purifier", "technician": "T3", "slot": "11-13"},
+  {"id": "B10", "name": "Rohit Verma", "phone": "+91-00000-00010", "language": "hi", "appliance": "tv", "technician": "T3", "slot": "14-16"}
+]

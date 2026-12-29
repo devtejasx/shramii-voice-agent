@@ -1,0 +1,6 @@
+[
+  {"id": "W1", "name": "Neha Joshi", "phone": "+91-00000-00011", "language": "en", "appliance": "refrigerator", "days_waiting": 4, "can_take": ["14-16", "16-18"]},
+  {"id": "W2", "name": "Vikram Singh", "phone": "+91-00000-00012", "language": "hi", "appliance": "washing_machine", "days_waiting": 3, "can_take": ["11-13", "14-16", "16-18"]},
+  {"id": "W3", "name": "Priya Das", "phone": "+91-00000-00013", "language": "en", "appliance": "washing_machine", "days_waiting": 2, "can_take": ["14-16", "16-18"]},
+  {"id": "W4", "name": "Harish Reddy", "phone": "+91-00000-00014", "language": "hi", "appliance": "geyser", "days_waiting": 1, "can_take": ["09-11", "11-13"]}
+]

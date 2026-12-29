@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Integration design: voice agent and booking platform</title>
+<style>
+@page { size:A4 landscape; margin:9mm } * { box-sizing:border-box }
+body { font:10.4px/1.36 "Segoe UI",Arial,sans-serif; color:#1c2430; margin:0 }
+h1 { font-size:17px; margin:0 0 2px } h2 { font-size:12px; margin:0 0 4px; color:#0b6e6e } p { margin:0 0 6px }
+.grid { display:grid; grid-template-columns:1fr 1.12fr 1.12fr; gap:14px; margin-top:6px }
+table { border-collapse:collapse; width:100% } td { padding:2.5px 4px 2.5px 0; border-bottom:1px solid #dde2e8; vertical-align:top }
+code { font:9.6px Consolas,monospace } td:first-child { width:36% }
+svg text { font-family:"Segoe UI",Arial,sans-serif; font-size:12px; fill:#1c2430 } .b { font-weight:700 } .s { font-size:10.5px; fill:#46505e }
+</style>
+<h1>Plugging the voice agent into an existing booking platform</h1>
+<p>The booking platform stays the owner of bookings. The agent reads tomorrow's visits, makes the calls, and writes back only final decisions.</p>
+<svg viewBox="0 0 1050 292" width="100%" role="img" aria-label="Data flow between the booking platform, the voice agent service, the phone provider and the dispatcher">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#46505e"/></marker></defs>
+<g fill="#fff" stroke="#9aa5b1"><rect x="5" y="70" width="180" height="100" rx="7"/><rect x="865" y="20" width="180" height="92" rx="7"/><rect x="865" y="150" width="180" height="70" rx="7"/></g>
+<rect x="320" y="8" width="410" height="276" rx="9" fill="#eef6f6" stroke="#0b6e6e"/>
+<g fill="#fff" stroke="#0b6e6e"><rect x="335" y="36" width="180" height="58" rx="6"/><rect x="335" y="116" width="180" height="50" rx="6"/><rect x="335" y="190" width="180" height="80" rx="6"/><rect x="540" y="36" width="175" height="130" rx="6"/><rect x="540" y="190" width="175" height="80" rx="6"/></g>
+<text class="b" x="17" y="92">Booking platform</text><text class="s" x="17" y="110">bookings, technicians,</text><text class="s" x="17" y="125">waiting list</text><text class="s" x="17" y="146">(existing, not changed)</text>
+<text class="b" x="335" y="27">Voice agent service</text>
+<text class="b" x="345" y="56">API and webhook receiver</text><text class="s" x="345" y="73">checks signature, saves event,</text><text class="s" x="345" y="87">returns 200 at once</text>
+<text class="b" x="345" y="137">Job queue and scheduler</text><text class="s" x="345" y="154">6 pm start, retries, call hours</text>
+<text class="b" x="345" y="210">PostgreSQL</text><text class="s" x="345" y="227">tables below, plus the</text><text class="s" x="345" y="242">LangGraph checkpoints, so a</text><text class="s" x="345" y="257">stopped call can continue</text>
+<text class="b" x="550" y="56">LangGraph workers</text><text class="s" x="550" y="76">1. Calling agent</text><text class="s" x="550" y="93">2. Detail agent + FAQ (RAG)</text><text class="s" x="550" y="110">3. Decision agent</text><text class="s" x="550" y="132">one thread per service day</text><text class="s" x="550" y="149">pauses at interrupt()</text>
+<text class="b" x="550" y="210">Outbox sender</text><text class="s" x="550" y="227">sends decisions to the platform</text><text class="s" x="550" y="242">with retries, and traces to</text><text class="s" x="550" y="257">LangSmith with names hidden</text>
+<text class="b" x="877" y="42">Phone provider</text><text class="s" x="877" y="60">places the call, plays speech,</text><text class="s" x="877" y="75">returns keys and speech text</text><text class="s" x="877" y="96">(Exotel, Twilio or similar)</text>
+<text class="b" x="877" y="172">Dispatcher screen</text><text class="s" x="877" y="190">open cases: keep or release,</text><text class="s" x="877" y="205">urgent alert by phone</text>
+<g stroke="#46505e" fill="none" marker-end="url(#a)"><path d="M185 95 L333 70"/><path d="M425 94 V114"/><path d="M515 141 H538"/><path d="M425 188 V168"/><path d="M628 166 V188"/><path d="M715 60 H863"/><path d="M863 90 H717"/><path d="M715 150 L863 172"/><path d="M863 200 L717 162"/><path d="M540 279 H95 V172"/></g>
+<text class="s" x="195" y="66">webhook: booking</text><text class="s" x="195" y="80"></text><text class="s" x="762" y="54">start call</text><text class="s" x="738" y="104">webhook: key, speech</text><text class="s" x="768" y="150">open case</text><text class="s" x="768" y="200">decision</text><text class="s" x="110" y="273">API: write back confirmed, moved, cancelled</text>
+</svg>
+<div class="grid">
+<div><h2>APIs and webhooks</h2><table>
+<tr><td><code>GET /bookings?date=</code></td><td>Platform API. Read tomorrow's visits at 6 pm.</td></tr>
+<tr><td><code>GET /technicians</code>, <code>/waitlist</code></td><td>Platform API. Skills, shifts and waiting customers.</td></tr>
+<tr><td><code>PATCH /bookings/{id}</code></td><td>Platform API. Write the decision, with the booking version we read.</td></tr>
+<tr><td><code>booking.changed</code></td><td>Webhook from the platform. Stops a call if the visit was changed or cancelled there.</td></tr>
+<tr><td><code>call.status</code>, <code>call.input</code></td><td>Webhooks from the phone provider. Resume the paused graph with the key or speech.</td></tr>
+<tr><td><code>POST /cases/{id}/decision</code></td><td>Our API. The dispatcher keeps or releases a slot.</td></tr>
+</table></div>
+<div><h2>Database tables (ours)</h2><table>
+<tr><td><code>call_jobs</code></td><td>id, booking_id, service_date, attempt, status, next_try_at. Unique: booking_id + service_date + attempt</td></tr>
+<tr><td><code>call_responses</code></td><td>job_id, step, raw_input, outcome, created_at. Every key, silence and reply</td></tr>
+<tr><td><code>visit_details</code></td><td>booking_id, problem, landmark, day, slot, is_dangerous, own_words, model_name</td></tr>
+<tr><td><code>decisions</code></td><td>booking_id, decision, technician_id, slot, reason, decided_by (agent or person)</td></tr>
+<tr><td><code>human_cases</code></td><td>booking_id, type, reason, slot_held, status, assigned_to, due_at</td></tr>
+<tr><td><code>webhook_events</code></td><td>event_id (unique), source, payload, processed_at</td></tr>
+<tr><td><code>outbox</code></td><td>target, payload, tries, next_try_at, sent_at</td></tr>
+</table></div>
+<div><h2>When something fails</h2><table>
+<tr><td>No answer</td><td>Try again after 30 minutes, then open a human case. The slot stays held.</td></tr>
+<tr><td>Same webhook twice</td><td><code>event_id</code> is unique, so the second one does nothing.</td></tr>
+<tr><td>Phone provider is down</td><td>Jobs stay in the queue and retry with growing gaps. Dispatcher is told after 15 minutes.</td></tr>
+<tr><td>Model slow, down or bad JSON</td><td>One retry, then a human case with the customer's own words.</td></tr>
+<tr><td>Worker stops mid-call</td><td>A new worker continues from the last checkpoint.</td></tr>
+<tr><td>Platform API is down</td><td>Decision waits in <code>outbox</code> and is sent later. Nothing is lost.</td></tr>
+<tr><td>Booking changed meanwhile</td><td>Platform returns 409 (old version). Read again and plan again.</td></tr>
+<tr><td>Danger on a call</td><td>Alert goes out at once, not at the end of the calls.</td></tr>
+<tr><td>Nobody decides a case</td><td>Reminder at <code>due_at</code>. The slot is never given away automatically.</td></tr>
+</table></div></div></html>

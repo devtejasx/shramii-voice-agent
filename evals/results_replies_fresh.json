@@ -1,0 +1,179 @@
+{
+  "summary": {
+    "landmark": "8/8",
+    "day": "8/8",
+    "time": "8/8",
+    "danger": "8/8",
+    "problem": "8/8",
+    "question": "6/7"
+  },
+  "cases": [
+    {
+      "input": "Screen pe lines aa rahi hain. Hum Raj Bakery ke upar rehte hain. Jo time diya hai usi pe aa jaiye.",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "lines are appearing on the screen",
+        "landmark": "above Raj Bakery",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "booked_time",
+        "other_day": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 39.6
+    },
+    {
+      "input": "Ice is not forming. Close to Lotus Hospital. Could the technician come at 10 in the morning?",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true
+      },
+      "got": {
+        "appliance_problem": "ice not forming",
+        "landmark": "near Lotus Hospital",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "09-11",
+        "other_day": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 20.3
+    },
+    {
+      "input": "एसी बहुत आवाज़ कर रहा है। हम थाने के पास रहते हैं।",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "AC is making a lot of noise",
+        "landmark": "near the police station",
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 26.5
+    },
+    {
+      "input": "Switch on karte hi aag jaisi smell aur dhuaan aata hai. Nehru Stadium ke paas. Jaldi aao.",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "burning smell and smoke when turned on",
+        "landmark": "next to Nehru Stadium",
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "is_dangerous": true,
+        "customer_question": null
+      },
+      "seconds": 22.1
+    },
+    {
+      "input": "The drum makes a loud noise. Opposite Royal Cinema. I am out of town, please come on Saturday morning.",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "loud noise from the drum",
+        "landmark": "opposite Royal Cinema",
+        "preferred_day": "another_day",
+        "preferred_slot": "09-11",
+        "other_day": "shukravaar subah",
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 22.3
+    },
+    {
+      "input": "Buttons kaam nahi kar rahe. Kya aap UPI lete ho?",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": false
+      },
+      "got": {
+        "appliance_problem": "microwave buttons not working",
+        "landmark": null,
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 19.6
+    },
+    {
+      "input": "मशीन से पानी लीक हो रहा है, गांधी पार्क के सामने, शुक्रवार को आइए",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "water leaking from machine",
+        "landmark": "opposite Gandhi Park",
+        "preferred_day": "another_day",
+        "preferred_slot": null,
+        "other_day": "friday",
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 23.8
+    },
+    {
+      "input": "Haan ji boliye",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": null,
+        "landmark": null,
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 19.8
+    }
+  ]
+}

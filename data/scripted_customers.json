@@ -1,0 +1,22 @@
+{
+  "B01": {"menu": ["1"], "details": ["फ्रिज बिल्कुल ठंडा नहीं कर रहा है। घर हनुमान मंदिर के पास है, और जो टाइम बुक है वही ठीक है।"]},
+  "B02": {"menu": ["2"]},
+  "B03": {"menu": ["1"], "details": ["Water is leaking from the bottom of the fridge. We are opposite City Mall gate 2. The booked time is fine. How much is the visit charge?"]},
+  "B04": {"menu": ["3"], "details": ["AC se thandi hawa nahi aa rahi. Ghar SBI bank ke saamne hai. Kal dopahar 12 baje aa jao."]},
+  "B05": {"menu": [null, null]},
+  "B06": {"menu": ["1"], "details": ["Geyser se chingaari nikal rahi hai aur jalne ki smell aa rahi hai! Ghar Shivaji Chowk ke paas hai, kal booked time par aa jao."]},
+  "B07": {"menu": ["3"], "details": ["The washing machine does not spin. We live behind Green Park school. I am travelling tomorrow, please come on Friday evening."]},
+  "B08": {"menu": ["7", "9"]},
+  "B09": {"menu": ["1"], "details": ["The purifier tastes bad and the flow is slow. Landmark is Apollo Pharmacy. Same time works. Do you give a senior citizen discount?"]},
+  "B10": {"menu": ["5", "1"], "details": ["haan woh aap dekh lo na", "pata nahi, baad mein batata hoon"]},
+  "W1": {"menu": ["1"], "details": ["The freezer is full of ice and the door does not close. We are next to the Metro Pillar 45. That time is good."]},
+  "W2": {"menu": [null, null]},
+  "W3": {"menu": ["1"], "details": ["Washing machine shows error E4 and water does not drain. Near Ganesh Temple, the offered time is fine."]},
+  "W4": {"menu": ["1"], "details": ["गीज़र का पानी गरम नहीं हो रहा। घर रेलवे स्टेशन के पास है। यही समय ठीक है।"]},
+  "dispatcher": {
+    "B05": {"action": "release", "note": "Called twice more, phone is switched off"},
+    "B06": {"action": "keep", "note": "Told customer to switch off the mains; Salma will carry a new element"},
+    "B08": {"action": "keep", "note": "Reached on second number, visit confirmed"},
+    "B10": {"action": "keep", "note": "Spoke to wife, TV has sound but no picture, near Lake View Apartments"}
+  }
+}

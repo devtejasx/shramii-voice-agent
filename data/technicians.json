@@ -1,0 +1,5 @@
+[
+  {"id": "T1", "name": "Ravi Kumar", "skills": ["refrigerator", "ac"], "slots": ["09-11", "11-13", "14-16", "16-18"]},
+  {"id": "T2", "name": "Salma Shaikh", "skills": ["washing_machine", "geyser", "dishwasher"], "slots": ["09-11", "11-13", "16-18"]},
+  {"id": "T3", "name": "Arjun Nair", "skills": ["tv", "microwave", "water_purifier"], "slots": ["09-11", "11-13", "14-16"]}
+]

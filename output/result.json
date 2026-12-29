@@ -1,0 +1,1054 @@
+{
+  "run_id": "91d724ed",
+  "schedule": [
+    {
+      "technician": "Ravi Kumar",
+      "time": "09-11",
+      "customer_id": "B01",
+      "customer": "Anita Sharma",
+      "appliance": "refrigerator",
+      "decision": "KEEP",
+      "reason": "Confirmed the visit, and the booked time suits them"
+    },
+    {
+      "technician": "Ravi Kumar",
+      "time": "11-13",
+      "customer_id": "B04",
+      "customer": "Suresh Patil",
+      "appliance": "ac",
+      "decision": "MOVED",
+      "reason": "Asked for 11-13, and Ravi Kumar was free then"
+    },
+    {
+      "technician": "Ravi Kumar",
+      "time": "14-16",
+      "customer_id": "B03",
+      "customer": "Farah Khan",
+      "appliance": "refrigerator",
+      "decision": "KEEP",
+      "reason": "Confirmed the visit, and the booked time suits them"
+    },
+    {
+      "technician": "Ravi Kumar",
+      "time": "16-18",
+      "customer_id": "W1",
+      "customer": "Neha Joshi",
+      "appliance": "refrigerator",
+      "decision": "FILLED",
+      "reason": "Took the freed 16-18 slot (days on the waiting list: 4)"
+    },
+    {
+      "technician": "Salma Shaikh",
+      "time": "09-11",
+      "customer_id": "W4",
+      "customer": "Harish Reddy",
+      "appliance": "geyser",
+      "decision": "FILLED",
+      "reason": "Took the freed 09-11 slot (days on the waiting list: 1)"
+    },
+    {
+      "technician": "Salma Shaikh",
+      "time": "11-13",
+      "customer_id": "B06",
+      "customer": "Imran Qureshi",
+      "appliance": "geyser",
+      "decision": "KEEP",
+      "reason": "Dispatcher kept the visit: Told customer to switch off the mains; Salma will carry a new element"
+    },
+    {
+      "technician": "Salma Shaikh",
+      "time": "16-18",
+      "customer_id": "W3",
+      "customer": "Priya Das",
+      "appliance": "washing_machine",
+      "decision": "FILLED",
+      "reason": "Took the freed 16-18 slot (days on the waiting list: 2)"
+    },
+    {
+      "technician": "Arjun Nair",
+      "time": "09-11",
+      "customer_id": "B08",
+      "customer": "Manoj Gupta",
+      "appliance": "microwave",
+      "decision": "KEEP",
+      "reason": "Dispatcher kept the visit: Reached on second number, visit confirmed"
+    },
+    {
+      "technician": "Arjun Nair",
+      "time": "11-13",
+      "customer_id": "B09",
+      "customer": "Lakshmi Iyer",
+      "appliance": "water_purifier",
+      "decision": "KEEP",
+      "reason": "Confirmed the visit, and the booked time suits them"
+    },
+    {
+      "technician": "Arjun Nair",
+      "time": "14-16",
+      "customer_id": "B10",
+      "customer": "Rohit Verma",
+      "appliance": "tv",
+      "decision": "KEEP",
+      "reason": "Dispatcher kept the visit: Spoke to wife, TV has sound but no picture, near Lake View Apartments"
+    }
+  ],
+  "decisions": {
+    "B01": {
+      "decision": "KEEP",
+      "slot": "T1|09-11",
+      "reason": "Confirmed the visit, and the booked time suits them"
+    },
+    "B02": {
+      "decision": "CANCELLED",
+      "slot": null,
+      "reason": "Customer pressed 2, so the slot is free"
+    },
+    "B03": {
+      "decision": "KEEP",
+      "slot": "T1|14-16",
+      "reason": "Confirmed the visit, and the booked time suits them"
+    },
+    "B04": {
+      "decision": "MOVED",
+      "slot": "T1|11-13",
+      "reason": "Asked for 11-13, and Ravi Kumar was free then"
+    },
+    "B05": {
+      "decision": "RELEASED",
+      "slot": null,
+      "reason": "Dispatcher freed the slot: Called twice more, phone is switched off"
+    },
+    "B06": {
+      "decision": "KEEP",
+      "slot": "T2|11-13",
+      "reason": "Dispatcher kept the visit: Told customer to switch off the mains; Salma will carry a new element"
+    },
+    "B07": {
+      "decision": "REBOOK",
+      "slot": null,
+      "reason": "Wants friday evening, so tomorrow's slot is free"
+    },
+    "B08": {
+      "decision": "KEEP",
+      "slot": "T3|09-11",
+      "reason": "Dispatcher kept the visit: Reached on second number, visit confirmed"
+    },
+    "B09": {
+      "decision": "KEEP",
+      "slot": "T3|11-13",
+      "reason": "Confirmed the visit, and the booked time suits them"
+    },
+    "B10": {
+      "decision": "KEEP",
+      "slot": "T3|14-16",
+      "reason": "Dispatcher kept the visit: Spoke to wife, TV has sound but no picture, near Lake View Apartments"
+    },
+    "W1": {
+      "decision": "FILLED",
+      "slot": "T1|16-18",
+      "reason": "Took the freed 16-18 slot (days on the waiting list: 4)"
+    },
+    "W2": {
+      "decision": "WAITING",
+      "slot": null,
+      "reason": "Did not answer the offer, so the slot goes to the next person"
+    },
+    "W3": {
+      "decision": "FILLED",
+      "slot": "T2|16-18",
+      "reason": "Took the freed 16-18 slot (days on the waiting list: 2)"
+    },
+    "W4": {
+      "decision": "FILLED",
+      "slot": "T2|09-11",
+      "reason": "Took the freed 09-11 slot (days on the waiting list: 1)"
+    }
+  },
+  "human_queue": [
+    {
+      "customer_id": "B06",
+      "type": "urgent",
+      "reason": "URGENT, possible danger. Customer said: \"Geyser se chingaari nikal rahi hai aur jalne ki smell aa rahi hai! Ghar Shivaji Chowk ke paas hai, kal booked time par aa jao.\"",
+      "slot_held": "T2|11-13"
+    },
+    {
+      "customer_id": "B05",
+      "type": "unclear",
+      "reason": "No answer after 2 calls, so the home may be locked",
+      "slot_held": "T2|09-11"
+    },
+    {
+      "customer_id": "B08",
+      "type": "unclear",
+      "reason": "Pressed a wrong key 2 times, so we do not know if the visit is wanted",
+      "slot_held": "T3|09-11"
+    },
+    {
+      "customer_id": "B10",
+      "type": "unclear",
+      "reason": "Confirmed the visit but these details are still missing: appliance problem, landmark, preferred slot",
+      "slot_held": "T3|14-16"
+    },
+    {
+      "customer_id": "B09",
+      "type": "callback",
+      "slot_held": null,
+      "reason": "FAQ has no answer to: Do you give a senior citizen discount?"
+    }
+  ],
+  "calls": {
+    "B01": {
+      "attempts": 1,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "नमस्ते Anita Sharma, HomeFix से आपकी फ्रिज विज़िट के बारे में कॉल है, कल सुबह 9 से 11 बजे. कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "धन्यवाद, आपकी विज़िट पक्की है।"
+        ],
+        [
+          "agent",
+          "कृपया बताइए: मशीन में क्या खराबी है, घर के पास की कोई पहचान (लैंडमार्क), आपको कौन सा समय ठीक रहेगा।"
+        ],
+        [
+          "customer",
+          "फ्रिज बिल्कुल ठंडा नहीं कर रहा है। घर हनुमान मंदिर के पास है, और जो टाइम बुक है वही ठीक है।"
+        ],
+        [
+          "agent",
+          "धन्यवाद, मैंने सब नोट कर लिया है। पक्का समय हम आपको मैसेज से भेजेंगे।"
+        ]
+      ],
+      "details": {
+        "appliance_problem": "refrigerator is not cooling properly",
+        "landmark": "near Hanuman temple",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "booked_time",
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "फ्रिज बिल्कुल ठंडा नहीं कर रहा है। घर हनुमान मंदिर के पास है, और जो टाइम बुक है वही ठीक है।"
+      ],
+      "open_question": null,
+      "goodbye": "धन्यवाद, मैंने सब नोट कर लिया है। पक्का समय हम आपको मैसेज से भेजेंगे।"
+    },
+    "B02": {
+      "attempts": 1,
+      "outcome": "cancelled",
+      "transcript": [
+        [
+          "agent",
+          "Hello Joseph Mathew, this is HomeFix about your AC visit tomorrow, 11 am to 1 pm. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "2"
+        ],
+        [
+          "agent",
+          "Your visit is cancelled. There is no charge. Goodbye."
+        ]
+      ]
+    },
+    "B03": {
+      "attempts": 1,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "Hello Farah Khan, this is HomeFix about your fridge visit tomorrow, 2 to 4 pm. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "Thank you, your visit is confirmed."
+        ],
+        [
+          "agent",
+          "Please tell me what is wrong with the appliance, a landmark near your home, what time suits you."
+        ],
+        [
+          "customer",
+          "Water is leaking from the bottom of the fridge. We are opposite City Mall gate 2. The booked time is fine. How much is the visit charge?"
+        ],
+        [
+          "agent",
+          "The visit charge is ₹299. It is waived if you go ahead with the repair."
+        ],
+        [
+          "agent",
+          "Thank you, I have noted everything. We will send you a message with the final time."
+        ]
+      ],
+      "details": {
+        "appliance_problem": "water is leaking from the bottom of the fridge",
+        "landmark": "opposite City Mall gate 2",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "booked_time",
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "Water is leaking from the bottom of the fridge. We are opposite City Mall gate 2. The booked time is fine. How much is the visit charge?"
+      ],
+      "open_question": null,
+      "goodbye": "Thank you, I have noted everything. We will send you a message with the final time.",
+      "faq": [
+        {
+          "question": "How much is the visit charge?",
+          "answered": true,
+          "answer": "The visit charge is ₹299. It is waived if you go ahead with the repair.",
+          "sources": [
+            "faq-2",
+            "price-1"
+          ]
+        }
+      ]
+    },
+    "B04": {
+      "attempts": 1,
+      "outcome": "reschedule",
+      "transcript": [
+        [
+          "agent",
+          "नमस्ते Suresh Patil, HomeFix से आपकी एसी विज़िट के बारे में कॉल है, कल शाम 4 से 6 बजे. कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "3"
+        ],
+        [
+          "agent",
+          "ठीक है, दूसरा समय देखते हैं।"
+        ],
+        [
+          "agent",
+          "कृपया बताइए: मशीन में क्या खराबी है, घर के पास की कोई पहचान (लैंडमार्क), आपको कौन सा समय ठीक रहेगा।"
+        ],
+        [
+          "customer",
+          "AC se thandi hawa nahi aa rahi. Ghar SBI bank ke saamne hai. Kal dopahar 12 baje aa jao."
+        ],
+        [
+          "agent",
+          "धन्यवाद, मैंने सब नोट कर लिया है। पक्का समय हम आपको मैसेज से भेजेंगे।"
+        ]
+      ],
+      "details": {
+        "appliance_problem": "AC not giving cold air",
+        "landmark": "opposite the SBI bank",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "11-13",
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "AC se thandi hawa nahi aa rahi. Ghar SBI bank ke saamne hai. Kal dopahar 12 baje aa jao."
+      ],
+      "open_question": null,
+      "goodbye": "धन्यवाद, मैंने सब नोट कर लिया है। पक्का समय हम आपको मैसेज से भेजेंगे।"
+    },
+    "B05": {
+      "attempts": 2,
+      "outcome": "no_answer",
+      "transcript": [
+        [
+          "agent",
+          "Hello Deepa Nair, this is HomeFix about your washing machine visit tomorrow, 9 to 11 am. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "(no answer)"
+        ],
+        [
+          "agent",
+          "Hello Deepa Nair, this is HomeFix about your washing machine visit tomorrow, 9 to 11 am. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "(no answer)"
+        ]
+      ]
+    },
+    "B06": {
+      "attempts": 1,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "नमस्ते Imran Qureshi, HomeFix से आपकी गीज़र विज़िट के बारे में कॉल है, कल सुबह 11 से दोपहर 1 बजे. कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "धन्यवाद, आपकी विज़िट पक्की है।"
+        ],
+        [
+          "agent",
+          "कृपया बताइए: मशीन में क्या खराबी है, घर के पास की कोई पहचान (लैंडमार्क), आपको कौन सा समय ठीक रहेगा।"
+        ],
+        [
+          "customer",
+          "Geyser se chingaari nikal rahi hai aur jalne ki smell aa rahi hai! Ghar Shivaji Chowk ke paas hai, kal booked time par aa jao."
+        ],
+        [
+          "agent",
+          "यह खतरनाक हो सकता है। कृपया मेन स्विच बंद करें, मशीन को न छुएँ और उससे दूर रहें। हमारी टीम आपको अभी कॉल करेगी।"
+        ]
+      ],
+      "details": {
+        "appliance_problem": "geyser is giving electric shock and has a burning smell",
+        "landmark": "near Shivaji Chowk",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "booked_time",
+        "other_day": null,
+        "is_dangerous": true
+      },
+      "detail_status": "danger",
+      "questions_asked": 1,
+      "own_words": [
+        "Geyser se chingaari nikal rahi hai aur jalne ki smell aa rahi hai! Ghar Shivaji Chowk ke paas hai, kal booked time par aa jao."
+      ],
+      "open_question": null,
+      "goodbye": "यह खतरनाक हो सकता है। कृपया मेन स्विच बंद करें, मशीन को न छुएँ और उससे दूर रहें। हमारी टीम आपको अभी कॉल करेगी।"
+    },
+    "B07": {
+      "attempts": 1,
+      "outcome": "reschedule",
+      "transcript": [
+        [
+          "agent",
+          "Hello Kavita Rao, this is HomeFix about your washing machine visit tomorrow, 4 to 6 pm. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "3"
+        ],
+        [
+          "agent",
+          "Sure, let us find another time."
+        ],
+        [
+          "agent",
+          "Please tell me what is wrong with the appliance, a landmark near your home, what time suits you."
+        ],
+        [
+          "customer",
+          "The washing machine does not spin. We live behind Green Park school. I am travelling tomorrow, please come on Friday evening."
+        ],
+        [
+          "agent",
+          "Thank you, I have noted everything. We will send you a message with the final time."
+        ]
+      ],
+      "details": {
+        "appliance_problem": "washing machine does not spin",
+        "landmark": "behind Green Park school",
+        "preferred_day": "another_day",
+        "preferred_slot": "16-18",
+        "other_day": "friday evening",
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "The washing machine does not spin. We live behind Green Park school. I am travelling tomorrow, please come on Friday evening."
+      ],
+      "open_question": null,
+      "goodbye": "Thank you, I have noted everything. We will send you a message with the final time."
+    },
+    "B08": {
+      "attempts": 2,
+      "outcome": "wrong_key",
+      "transcript": [
+        [
+          "agent",
+          "नमस्ते Manoj Gupta, HomeFix से आपकी माइक्रोवेव विज़िट के बारे में कॉल है, कल सुबह 9 से 11 बजे. कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "7"
+        ],
+        [
+          "agent",
+          "माफ़ कीजिए, यह सही विकल्प नहीं है।"
+        ],
+        [
+          "agent",
+          "नमस्ते Manoj Gupta, HomeFix से आपकी माइक्रोवेव विज़िट के बारे में कॉल है, कल सुबह 9 से 11 बजे. कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "9"
+        ],
+        [
+          "agent",
+          "माफ़ कीजिए, मैं आपका विकल्प समझ नहीं पाया। हमारी टीम आपको कॉल करेगी।"
+        ]
+      ]
+    },
+    "B09": {
+      "attempts": 1,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "Hello Lakshmi Iyer, this is HomeFix about your water purifier visit tomorrow, 11 am to 1 pm. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "Thank you, your visit is confirmed."
+        ],
+        [
+          "agent",
+          "Please tell me what is wrong with the appliance, a landmark near your home, what time suits you."
+        ],
+        [
+          "customer",
+          "The purifier tastes bad and the flow is slow. Landmark is Apollo Pharmacy. Same time works. Do you give a senior citizen discount?"
+        ],
+        [
+          "agent",
+          "I do not have that information. A person from our team will call you back with the answer."
+        ],
+        [
+          "agent",
+          "Thank you, I have noted everything. We will send you a message with the final time."
+        ]
+      ],
+      "details": {
+        "appliance_problem": "taste bad, slow flow",
+        "landmark": "Apollo Pharmacy",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "booked_time",
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "The purifier tastes bad and the flow is slow. Landmark is Apollo Pharmacy. Same time works. Do you give a senior citizen discount?"
+      ],
+      "open_question": null,
+      "goodbye": "Thank you, I have noted everything. We will send you a message with the final time.",
+      "faq": [
+        {
+          "question": "Do you give a senior citizen discount?",
+          "answered": false,
+          "answer": null,
+          "sources": []
+        }
+      ]
+    },
+    "B10": {
+      "attempts": 2,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "नमस्ते Rohit Verma, HomeFix से आपकी टीवी विज़िट के बारे में कॉल है, कल दोपहर 2 से 4 बजे. कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "5"
+        ],
+        [
+          "agent",
+          "माफ़ कीजिए, यह सही विकल्प नहीं है।"
+        ],
+        [
+          "agent",
+          "नमस्ते Rohit Verma, HomeFix से आपकी टीवी विज़िट के बारे में कॉल है, कल दोपहर 2 से 4 बजे. कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "धन्यवाद, आपकी विज़िट पक्की है।"
+        ],
+        [
+          "agent",
+          "कृपया बताइए: मशीन में क्या खराबी है, घर के पास की कोई पहचान (लैंडमार्क), आपको कौन सा समय ठीक रहेगा।"
+        ],
+        [
+          "customer",
+          "haan woh aap dekh lo na"
+        ],
+        [
+          "agent",
+          "कृपया बताइए: मशीन में क्या खराबी है, घर के पास की कोई पहचान (लैंडमार्क), आपको कौन सा समय ठीक रहेगा।"
+        ],
+        [
+          "customer",
+          "pata nahi, baad mein batata hoon"
+        ],
+        [
+          "agent",
+          "धन्यवाद। बाकी जानकारी के लिए हमारी टीम आपको कॉल करेगी।"
+        ]
+      ],
+      "details": {
+        "appliance_problem": null,
+        "landmark": null,
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "unclear",
+      "questions_asked": 2,
+      "own_words": [
+        "haan woh aap dekh lo na",
+        "pata nahi, baad mein batata hoon"
+      ],
+      "open_question": null,
+      "goodbye": "धन्यवाद। बाकी जानकारी के लिए हमारी टीम आपको कॉल करेगी।"
+    },
+    "W1": {
+      "attempts": 1,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "Hello Neha Joshi, this is HomeFix. You are on our waiting list and a fridge visit has opened tomorrow, 4 to 6 pm. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "Thank you, your visit is confirmed."
+        ],
+        [
+          "agent",
+          "Please tell me what is wrong with the appliance, a landmark near your home, what time suits you."
+        ],
+        [
+          "customer",
+          "The freezer is full of ice and the door does not close. We are next to the Metro Pillar 45. That time is good."
+        ],
+        [
+          "agent",
+          "Thank you, I have noted everything. We will send you a message with the final time."
+        ]
+      ],
+      "details": {
+        "appliance_problem": "freezer is full of ice and the door does not close",
+        "landmark": "next to the Metro Pillar 45",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "16-18",
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "The freezer is full of ice and the door does not close. We are next to the Metro Pillar 45. That time is good."
+      ],
+      "open_question": null,
+      "goodbye": "Thank you, I have noted everything. We will send you a message with the final time."
+    },
+    "W2": {
+      "attempts": 2,
+      "outcome": "no_answer",
+      "transcript": [
+        [
+          "agent",
+          "नमस्ते Vikram Singh, HomeFix से कॉल है। आप वेटिंग लिस्ट में हैं और कल शाम 4 से 6 बजे वॉशिंग मशीन विज़िट का समय खाली हुआ है। कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "(no answer)"
+        ],
+        [
+          "agent",
+          "नमस्ते Vikram Singh, HomeFix से कॉल है। आप वेटिंग लिस्ट में हैं और कल शाम 4 से 6 बजे वॉशिंग मशीन विज़िट का समय खाली हुआ है। कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "(no answer)"
+        ]
+      ]
+    },
+    "W3": {
+      "attempts": 1,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "Hello Priya Das, this is HomeFix. You are on our waiting list and a washing machine visit has opened tomorrow, 4 to 6 pm. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "Thank you, your visit is confirmed."
+        ],
+        [
+          "agent",
+          "Please tell me what is wrong with the appliance, a landmark near your home, what time suits you."
+        ],
+        [
+          "customer",
+          "Washing machine shows error E4 and water does not drain. Near Ganesh Temple, the offered time is fine."
+        ],
+        [
+          "agent",
+          "Thank you, I have noted everything. We will send you a message with the final time."
+        ]
+      ],
+      "details": {
+        "appliance_problem": "washing machine shows error E4 and water does not drain",
+        "landmark": "near Ganesh Temple",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "16-18",
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "Washing machine shows error E4 and water does not drain. Near Ganesh Temple, the offered time is fine."
+      ],
+      "open_question": null,
+      "goodbye": "Thank you, I have noted everything. We will send you a message with the final time."
+    },
+    "W4": {
+      "attempts": 1,
+      "outcome": "confirmed",
+      "transcript": [
+        [
+          "agent",
+          "नमस्ते Harish Reddy, HomeFix से कॉल है। आप वेटिंग लिस्ट में हैं और कल सुबह 9 से 11 बजे गीज़र विज़िट का समय खाली हुआ है। कल की विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएँ।"
+        ],
+        [
+          "customer",
+          "1"
+        ],
+        [
+          "agent",
+          "धन्यवाद, आपकी विज़िट पक्की है।"
+        ],
+        [
+          "agent",
+          "कृपया बताइए: मशीन में क्या खराबी है, घर के पास की कोई पहचान (लैंडमार्क), आपको कौन सा समय ठीक रहेगा।"
+        ],
+        [
+          "customer",
+          "गीज़र का पानी गरम नहीं हो रहा। घर रेलवे स्टेशन के पास है। यही समय ठीक है।"
+        ],
+        [
+          "agent",
+          "धन्यवाद, मैंने सब नोट कर लिया है। पक्का समय हम आपको मैसेज से भेजेंगे।"
+        ]
+      ],
+      "details": {
+        "appliance_problem": "geyser is not heating the water",
+        "landmark": "near the railway station",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "booked_time",
+        "other_day": null,
+        "is_dangerous": false
+      },
+      "detail_status": "complete",
+      "questions_asked": 1,
+      "own_words": [
+        "गीज़र का पानी गरम नहीं हो रहा। घर रेलवे स्टेशन के पास है। यही समय ठीक है।"
+      ],
+      "open_question": null,
+      "goodbye": "धन्यवाद, मैंने सब नोट कर लिया है। पक्का समय हम आपको मैसेज से भेजेंगे।"
+    }
+  },
+  "responses": [
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B01",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:26:32"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B01",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "फ्रिज बिल्कुल ठंडा नहीं कर रहा है। घर हनुमान मंदिर के पास है, और जो टाइम बुक है वही ठीक है।",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:27:40"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B02",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "2",
+      "outcome": "cancelled",
+      "saved_at": "2026-12-29 11:27:40"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B03",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:27:41"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B03",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "Water is leaking from the bottom of the fridge. We are opposite City Mall gate 2. The booked time is fine. How much is the visit charge?",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:28:37"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B04",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "3",
+      "outcome": "reschedule",
+      "saved_at": "2026-12-29 11:29:16"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B04",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "AC se thandi hawa nahi aa rahi. Ghar SBI bank ke saamne hai. Kal dopahar 12 baje aa jao.",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:29:42"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B05",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": null,
+      "outcome": "no_answer",
+      "saved_at": "2026-12-29 11:29:42"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B05",
+      "step": "menu",
+      "attempt": 2,
+      "raw_input": null,
+      "outcome": "no_answer",
+      "saved_at": "2026-12-29 11:29:42"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B06",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:29:42"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B06",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "Geyser se chingaari nikal rahi hai aur jalne ki smell aa rahi hai! Ghar Shivaji Chowk ke paas hai, kal booked time par aa jao.",
+      "outcome": "danger",
+      "saved_at": "2026-12-29 11:30:02"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B07",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "3",
+      "outcome": "reschedule",
+      "saved_at": "2026-12-29 11:30:02"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B07",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "The washing machine does not spin. We live behind Green Park school. I am travelling tomorrow, please come on Friday evening.",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:30:23"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B08",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "7",
+      "outcome": "wrong_key",
+      "saved_at": "2026-12-29 11:30:23"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B08",
+      "step": "menu",
+      "attempt": 2,
+      "raw_input": "9",
+      "outcome": "wrong_key",
+      "saved_at": "2026-12-29 11:30:23"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B09",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:30:23"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B09",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "The purifier tastes bad and the flow is slow. Landmark is Apollo Pharmacy. Same time works. Do you give a senior citizen discount?",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:30:43"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B10",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "5",
+      "outcome": "wrong_key",
+      "saved_at": "2026-12-29 11:30:59"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B10",
+      "step": "menu",
+      "attempt": 2,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:30:59"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B10",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "haan woh aap dekh lo na",
+      "outcome": "asking",
+      "saved_at": "2026-12-29 11:31:15"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "B10",
+      "step": "details",
+      "attempt": 2,
+      "raw_input": "pata nahi, baad mein batata hoon",
+      "outcome": "unclear",
+      "saved_at": "2026-12-29 11:31:30"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W1",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:31:30"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W1",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "The freezer is full of ice and the door does not close. We are next to the Metro Pillar 45. That time is good.",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:31:52"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W2",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": null,
+      "outcome": "no_answer",
+      "saved_at": "2026-12-29 11:31:52"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W2",
+      "step": "menu",
+      "attempt": 2,
+      "raw_input": null,
+      "outcome": "no_answer",
+      "saved_at": "2026-12-29 11:31:52"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W3",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:31:52"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W3",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "Washing machine shows error E4 and water does not drain. Near Ganesh Temple, the offered time is fine.",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:32:16"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W4",
+      "step": "menu",
+      "attempt": 1,
+      "raw_input": "1",
+      "outcome": "confirmed",
+      "saved_at": "2026-12-29 11:32:16"
+    },
+    {
+      "run_id": "91d724ed",
+      "customer_id": "W4",
+      "step": "details",
+      "attempt": 1,
+      "raw_input": "गीज़र का पानी गरम नहीं हो रहा। घर रेलवे स्टेशन के पास है। यही समय ठीक है।",
+      "outcome": "complete",
+      "saved_at": "2026-12-29 11:32:40"
+    }
+  ]
+}
