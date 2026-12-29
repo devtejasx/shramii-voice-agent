@@ -1,0 +1,120 @@
+{
+ "replies": {
+  "फ्रिज बिल्कुल ठंडा नहीं कर रहा है। घर हनुमान मंदिर के पास है, और जो टाइम बुक है वही ठीक है।": {
+   "appliance_problem": "refrigerator is not cooling properly",
+   "landmark": "near Hanuman temple",
+   "preferred_slot": "booked_time",
+   "other_day": null,
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": null
+  },
+  "Water is leaking from the bottom of the fridge. We are opposite City Mall gate 2. The booked time is fine. How much is the visit charge?": {
+   "appliance_problem": "water is leaking from the bottom of the fridge",
+   "landmark": "opposite City Mall gate 2",
+   "preferred_slot": "booked_time",
+   "other_day": null,
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": "How much is the visit charge?"
+  },
+  "AC se thandi hawa nahi aa rahi. Ghar SBI bank ke saamne hai. Kal dopahar 12 baje aa jao.": {
+   "appliance_problem": "AC not giving cold air",
+   "landmark": "opposite the SBI bank",
+   "preferred_slot": "11-13",
+   "other_day": "tomorrow afternoon",
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": null
+  },
+  "Geyser se chingaari nikal rahi hai aur jalne ki smell aa rahi hai! Ghar Shivaji Chowk ke paas hai, kal booked time par aa jao.": {
+   "appliance_problem": "geyser is giving electric sparks and has a burning smell",
+   "landmark": "near Shivaji Chowk",
+   "preferred_slot": "booked_time",
+   "other_day": null,
+   "plan_change": null,
+   "is_dangerous": true,
+   "customer_question": null
+  },
+  "The washing machine does not spin. We live behind Green Park school. I am travelling tomorrow, please come on Friday evening.": {
+   "appliance_problem": "washing machine does not spin",
+   "landmark": "behind Green Park school",
+   "preferred_slot": "16-18",
+   "other_day": "friday evening",
+   "plan_change": "not_home",
+   "is_dangerous": false,
+   "customer_question": null
+  },
+  "The purifier tastes bad and the flow is slow. Landmark is Apollo Pharmacy. Same time works. Do you give a senior citizen discount?": {
+   "appliance_problem": "taste bad, flow slow",
+   "landmark": "Apollo Pharmacy",
+   "preferred_slot": "booked_time",
+   "other_day": null,
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": "Do you give a senior citizen discount?"
+  },
+  "haan woh aap dekh lo na": {
+   "appliance_problem": null,
+   "landmark": null,
+   "preferred_slot": "14-16",
+   "other_day": "tomorrow",
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": null
+  },
+  "pata nahi, baad mein batata hoon": {
+   "appliance_problem": null,
+   "landmark": null,
+   "preferred_slot": "14-16",
+   "other_day": "tomorrow",
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": null
+  },
+  "The freezer is full of ice and the door does not close. We are next to the Metro Pillar 45. That time is good.": {
+   "appliance_problem": "freezer is full of ice and the door does not close",
+   "landmark": "next to the Metro Pillar 45",
+   "preferred_slot": "16-18",
+   "other_day": null,
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": null
+  },
+  "Washing machine shows error E4 and water does not drain. Near Ganesh Temple, the offered time is fine.": {
+   "appliance_problem": "washing machine shows error E4 and water does not drain",
+   "landmark": "near Ganesh Temple",
+   "preferred_slot": "16-18",
+   "other_day": null,
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": null
+  },
+  "गीज़र का पानी गरम नहीं हो रहा। घर रेलवे स्टेशन के पास है। यही समय ठीक है।": {
+   "appliance_problem": "geyser is not heating the water",
+   "landmark": "near the railway station",
+   "preferred_slot": "booked_time",
+   "other_day": null,
+   "plan_change": null,
+   "is_dangerous": false,
+   "customer_question": null
+  }
+ },
+ "questions": {
+  "en: How much is the visit charge?": {
+   "question": "How much is the visit charge?",
+   "answered": true,
+   "answer": "The visit charge is ₹299. It is waived if you go ahead with the repair.",
+   "sources": [
+    "faq-2",
+    "price-1"
+   ]
+  },
+  "en: Do you give a senior citizen discount?": {
+   "question": "Do you give a senior citizen discount?",
+   "answered": false,
+   "answer": null,
+   "sources": []
+  }
+ }
+}

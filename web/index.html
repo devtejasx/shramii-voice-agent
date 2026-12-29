@@ -3,70 +3,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HomeFix voice agent</title>
+<meta name="description" content="An AI agent that calls repair customers in Hindi and English, turns their answers into JSON and plans tomorrow's visits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3b3c'/%3E%3Cpath d='M6 16 16 7l10 9v10H6z' fill='%23f2a93b'/%3E%3Cpath d='M12 17c1 4 3 6 7 7l2-2-3-2-1 1c-1-1-2-2-2-3l1-1-2-3z' fill='%230b3b3c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600;700&display=swap">
 <style>
-  :root { color-scheme:light; --ink:#14201f; --soft:#566563; --line:#d9e0df; --deep:#0b3b3c; --main:#0f7a78; --pale:#e3f1f0; --red:#b3261e }
+  :root { color-scheme:light; --ink:#14201f; --soft:#546361; --line:#d8e0de; --deep:#0b3b3c; --main:#0f7a78; --pale:#e2f1ef; --gold:#f2a93b; --red:#b3261e }
   * { box-sizing:border-box; min-width:0 }
-  body { margin:0; font:16px/1.45 "Segoe UI","Nirmala UI",system-ui,sans-serif; color:var(--ink); background:#fff }
-  h1 { font-size:22px; line-height:1.1; margin:0 auto 0 0 } h2 { font-size:18px; line-height:1.2; margin:0 0 12px }
-  header { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; padding:12px 24px; background:var(--deep); color:#fff }
+  body { margin:0; font:16px/1.45 Mukta,"Segoe UI","Nirmala UI",system-ui,sans-serif; color:var(--ink); background:#fff }
+  h1, h2, .big { font-family:"Baloo 2","Segoe UI","Nirmala UI",sans-serif; font-weight:700; line-height:1.1; margin:0 }
+  h1 { font-size:26px } h2 { font-size:21px; margin-bottom:10px } a { color:inherit }
   button, select, textarea, input[type=text] { font:inherit; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink) }
-  button { min-height:42px; padding:6px 16px; font-weight:600; cursor:pointer }
+  button { min-height:42px; padding:5px 16px; font-weight:600; cursor:pointer }
   button:hover:not(:disabled) { border-color:var(--main); background:var(--pale) } button:disabled { opacity:.45; cursor:default }
-  :focus-visible { outline:3px solid #f2a93b; outline-offset:2px }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:2px }
   .primary { background:var(--main); border-color:var(--main); color:#fff } .primary:hover:not(:disabled) { background:var(--deep) }
-  select { min-height:42px; padding:6px 10px } textarea, input[type=text] { width:100%; padding:10px }
-  header label { display:flex; gap:8px; align-items:center } header input { width:18px; height:18px; accent-color:#f2a93b }
-  header .primary { background:#f2a93b; border-color:#f2a93b; color:#2a1a00 } header .primary:hover:not(:disabled) { background:#ffc163 }
+  select { min-height:42px; padding:5px 10px } textarea, input[type=text] { width:100%; padding:9px 11px }
+  .muted { color:var(--soft) } .scroll { overflow:auto hidden } [hidden] { display:none !important }
 
-  #agents { display:flex; gap:6px; list-style:none; margin:0; padding:10px 24px; overflow-x:auto; border-bottom:1px solid var(--line) }
-  #agents li { flex:1 0 auto; padding:6px 14px; border-radius:8px; text-align:center; font-weight:600; color:var(--soft); background:#eef1f1 }
-  #agents .used { background:var(--pale); color:var(--deep) } #agents .active { background:var(--main); color:#fff }
+  header { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; padding:12px 24px; background:var(--deep); color:#fff }
+  header div { margin-right:auto } header p { margin:0; font-size:15px; opacity:.85 } header label { display:flex; gap:8px; align-items:center }
+  header input { width:18px; height:18px; accent-color:var(--gold) }
+  header .primary { background:var(--gold); border-color:var(--gold); color:#2a1a00 } header .primary:hover:not(:disabled) { background:#ffc163; border-color:#ffc163 }
+  #note { margin:0; padding:8px 24px; background:#fff3dc; font-size:15px }
 
-  main { display:grid; grid-template-columns:minmax(320px,390px) minmax(0,1fr); gap:28px; padding:18px 24px; align-items:start }
-  #phone { display:flex; flex-direction:column; height:clamp(470px,calc(100vh - 162px),720px); overflow:hidden; border-radius:24px; background:#f0f5f4; border:5px solid var(--deep) }
-  #who-now { display:flex; gap:12px; align-items:center; padding:10px 16px 12px; background:var(--deep); color:#fff }
-  #face { flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#f2a93b; color:#2a1a00; font-weight:700 }
-  #title { margin:0 } #about { font-size:14px; opacity:.85 }
-  #status { padding:8px 16px; font-weight:600; background:#fff; border-bottom:1px solid var(--line) }
+  #agents { display:flex; list-style:none; margin:0; padding:12px 24px 0; overflow-x:auto }
+  #agents li { flex:1 0 150px; margin-right:-9px; padding:6px 20px 5px 28px; line-height:1.2; color:var(--soft); background:#edf1f0; clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%) }
+  #agents li:first-child { padding-left:18px; clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%) } #agents li:last-child { margin-right:0 }
+  #agents b { display:block } #agents small { font-size:13px } #agents .used { background:#cbe6e2; color:var(--deep) } #agents .active { background:var(--main); color:#fff }
+
+  main { display:grid; grid-template-columns:minmax(320px,390px) minmax(0,1fr); gap:28px; padding:16px 24px 28px; align-items:start }
+  #phone { position:sticky; top:12px; display:flex; flex-direction:column; height:clamp(460px,calc(100vh - var(--above,154px) - 22px),720px); overflow:hidden; border-radius:26px; background:#eff5f4; border:5px solid var(--deep) }
+  #line { display:flex; gap:12px; align-items:center; padding:9px 16px 11px; background:var(--deep); color:#fff } #line h2 { margin:0 } #about { font-size:14px; opacity:.85 } #count { margin-left:auto; font-weight:600 }
+  .face { flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:var(--gold); color:#2a1a00; font-weight:700 }
+  #status { padding:7px 16px; font-weight:600; background:#fff; border-bottom:1px solid var(--line) }
   #status.busy::before, #status.listening::before { content:""; display:inline-block; width:10px; height:10px; margin-right:8px; border-radius:50%; background:var(--main); animation:blink 1s infinite }
   #status.listening { color:var(--red) } #status.listening::before { background:var(--red) }
-  @keyframes blink { 50% { opacity:.25 } } @media (prefers-reduced-motion:reduce) { * { animation:none !important } }
-  #talk { flex:1; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:14px 16px }
-  .line { max-width:86%; padding:8px 13px; border-radius:16px 16px 16px 4px; background:#fff; border:1px solid var(--line); align-self:flex-start }
+  #talk { flex:1; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:12px 14px }
+  .line { max-width:86%; padding:7px 13px; border-radius:16px 16px 16px 4px; background:#fff; border:1px solid var(--line); align-self:flex-start }
   .customer { background:var(--main); border-color:var(--main); color:#fff; border-radius:16px 16px 4px 16px; align-self:flex-end }
-  .pad { padding:12px 16px 14px; background:#fff; border-top:1px solid var(--line) }
+  .typing { display:flex; gap:5px; padding:14px } .typing i { width:8px; height:8px; border-radius:50%; background:var(--main); animation:blink 1s infinite } .typing i:nth-child(2) { animation-delay:.2s } .typing i:nth-child(3) { animation-delay:.4s }
+  .contact { display:flex; gap:12px; align-items:center; text-align:left; padding:6px 12px; line-height:1.25; font-weight:400 } .contact b { display:block } .contact small { font-size:14px; color:var(--soft) } .contact .face { width:36px; height:36px; font-size:14px; background:#cbe6e2; color:var(--deep) } .contact em { margin-left:auto; font-style:normal; font-size:14px; color:var(--soft) }
+  .pad { padding:11px 14px 13px; background:#fff; border-top:1px solid var(--line) }
   .keys { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
-  .keys button { min-height:44px; padding:2px; font-size:19px; line-height:1.1 } .keys small { display:block; font-size:13px; font-weight:400; color:var(--soft) }
-  .row { display:flex; gap:8px; margin-top:8px } .row .primary { margin-left:auto } #silent { flex:1 } #mic.on { background:var(--red); border-color:var(--red); color:#fff }
+  .keys button { min-height:44px; padding:1px; font-size:19px; line-height:1.05 } .keys small { display:block; font-size:13px; font-weight:400; color:var(--soft) }
+  .row { display:flex; gap:8px; margin-top:8px } .row .primary { margin-left:auto } #silent, #again button { flex:1; width:100% } #mic.on { background:var(--red); border-color:var(--red); color:#fff }
+  @keyframes blink { 50% { opacity:.25 } } @media (prefers-reduced-motion:reduce) { * { animation:none !important } }
 
-  section { margin-bottom:28px } .muted { color:var(--soft) } .scroll { overflow-x:auto }
-  #alert { padding:14px 18px; border-radius:12px; background:var(--red); color:#fff }
-  #handoff { padding:16px 18px; border-radius:12px; background:#fff3dc } .case { padding:10px 0; border-top:1px solid #ecd6a6 } .case:first-child { border:0; padding-top:0 }
+  section { margin-bottom:26px }
+  #alert { padding:13px 18px; border-radius:12px; background:var(--red); color:#fff } #handoff { padding:15px 18px; border-radius:12px; background:#fff3dc }
+  .case { padding:9px 0; border-top:1px solid #ecd6a6 } .case:first-child { border:0; padding-top:0 }
+  #totals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px } #totals .big { display:block; font-size:40px; color:var(--main) }
   #facts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:20px }
-  dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 16px; margin:0; align-content:start } dt { color:var(--soft) } dd { margin:0; font-weight:600 }
-  pre { margin:0; padding:12px 14px; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:10px; background:var(--deep); color:#e8f5f3; font:14px/1.5 Consolas,monospace }
-  .asked { grid-column:1/-1; margin:0; padding:10px 14px; border-radius:10px; background:var(--pale) }
-  table { width:100%; border-collapse:collapse } th { text-align:left; color:var(--soft); font-weight:600 } th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top }
-  .board { min-width:700px; table-layout:fixed; font-size:14px } .board th:first-child { width:116px; color:var(--ink) } .board td { border-left:1px solid var(--line) } .board b { display:block; margin:0 0 4px }
-  .board p { margin:4px 0 0; color:var(--soft) } .tag { display:inline-block; font-size:13px; font-weight:600; padding:1px 9px; border-radius:99px; background:#e6eaea; white-space:nowrap }
-  .KEEP,.FILLED,.MOVED { background:#cfeadb; color:#0c4a2a } .HUMAN,.OFFER,.unclear,.callback { background:#fbdc9c; color:#553600 } .CANCELLED,.RELEASED,.EMPTY,.urgent { background:#f8d3cf; color:#7a1a14 }
-  [hidden] { display:none !important }
-  @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); gap:20px } } @media (max-width:560px) { #facts { grid-template-columns:minmax(0,1fr) } header, #agents, main { padding-left:16px; padding-right:16px } }
+  dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 16px; margin:0; align-content:start } dt { color:var(--soft) } dd { margin:0; font-weight:600 }
+  pre { margin:0; padding:11px 14px; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:10px; background:var(--deep); color:#e8f5f3; font:14px/1.45 Consolas,"Courier New",monospace }
+  .asked { grid-column:1/-1; margin:0; padding:9px 14px; border-radius:10px; background:var(--pale) }
+  .tag { display:inline-block; font-size:13px; font-weight:600; line-height:1.5; padding:0 9px; border-radius:99px; background:#fff; border:1px solid rgba(20,32,31,.18); white-space:nowrap }
+  .board { width:100%; min-width:640px; table-layout:fixed; border-collapse:separate; border-spacing:7px } .board th { text-align:left; font-weight:600; color:var(--soft); padding:0 4px } .board tr > th:first-child { width:88px; color:var(--ink); vertical-align:top; padding-top:9px }
+  .board td { padding:9px 12px; border-radius:12px; background:#eff3f2; vertical-align:top; line-height:1.3 } .board b { display:block } .board small, .board p { font-size:14px; color:var(--soft) } .board small { display:block } .board .tag { margin-top:4px } .board p { margin:5px 0 0 } .board .off { background:none; color:var(--soft) } .board .live { outline:3px solid var(--gold) }
+  .board .KEEP, .board .confirmed { background:#d3eedd } .board .FILLED { background:#ffe3ab } .board .MOVED, .board .reschedule { background:#d5e6fb } .board .HUMAN, .board .no_answer, .board .wrong_key, .callback, .unclear { background:#fff0cf } .board .EMPTY, .board .cancelled, .board .do_not_call, .urgent { background:#fbdcd8 }
+  .board .KEEP *, .board .FILLED *, .board .MOVED * { color:var(--ink) }
+  #waiting { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px } #waiting span { padding:5px 13px; border-radius:99px; background:#eff3f2 } #waiting .FILLED { background:#ffe3ab } #waiting .live { outline:3px solid var(--gold) }
+  .plain { width:100%; border-collapse:collapse } .plain th { text-align:left; color:var(--soft); font-weight:600 } .plain th, .plain td { padding:7px 10px 7px 0; border-bottom:1px solid var(--line); vertical-align:top }
+  footer { display:flex; flex-wrap:wrap; gap:6px 22px; padding:14px 24px; background:var(--deep); color:#fff }
+
+  @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr) } #phone { position:static; height:560px } }
+  @media (max-width:620px) {
+    header, #note, #agents, main, footer { padding-left:16px; padding-right:16px } #agents small { display:none } #agents li { flex-basis:auto; white-space:nowrap } #facts { grid-template-columns:minmax(0,1fr) } #totals { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .board, .board tbody { display:block; min-width:0; margin:0 } .board tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:14px } .board tr:first-child, .board .off { display:none } .board tr > th:first-child { grid-column:1/-1; width:auto; padding:0 } .board td::before { content:attr(data-t); font-size:14px; color:var(--soft) }
+  }
 </style>
 <header>
-  <h1>HomeFix voice agent</h1>
+  <div><h1>HomeFix voice agent</h1><p>Calls repair customers in Hindi and English, then plans tomorrow's visits</p></div>
   <select id="who" aria-label="Which customers to call"><option value="">All 10 bookings</option></select>
   <label><input type="checkbox" id="sound" checked> Speak aloud</label>
   <button class="primary" id="start">Start calls</button>
   <button id="auto">Play script</button>
 </header>
+<p id="note" hidden></p>
 <ol id="agents" aria-label="Agents in this run">
-  <li id="a-menu">Calling agent</li><li id="a-details">Detail agent</li><li id="a-faq">FAQ agent</li><li id="a-decision">Decision agent</li><li id="a-human">Human</li>
+  <li id="a-menu"><b>Calling agent</b><small>Plays the menu, reads the key</small></li><li id="a-details"><b>Detail agent</b><small>Turns the reply into JSON</small></li><li id="a-faq"><b>FAQ agent</b><small>Answers from the price list</small></li><li id="a-decision"><b>Decision agent</b><small>Plans the day, fills free slots</small></li><li id="a-human"><b>Human</b><small>Gets urgent and unclear cases</small></li>
 </ol>
 <main>
   <div id="phone">
-    <div id="who-now"><div id="face" aria-hidden="true">HF</div><div><h2 id="title">Phone</h2><div id="about">No call yet</div></div></div>
-    <div id="status" role="status">Choose a customer and press Start calls.</div>
+    <div id="line"><div class="face" id="face" aria-hidden="true">HF</div><div><h2 id="title">Tomorrow's calls</h2><div id="about">Loading</div></div><div id="count"></div></div>
+    <div id="status" role="status">Loading tomorrow's visits.</div>
     <div id="talk"></div>
     <div class="pad" id="menu" hidden>
       <div class="keys"></div>
@@ -76,26 +97,30 @@
       <textarea id="text" rows="3" aria-label="Customer's reply" placeholder="Type in Hindi or English, or press Mic"></textarea>
       <div class="row"><button id="mic">Mic</button><button id="fill">Use script</button><button class="primary" id="send">Send</button></div>
     </div>
+    <div class="pad" id="again" hidden><button>Back to the call list</button></div>
   </div>
   <div>
     <section id="alert" role="alert" hidden></section>
     <section id="handoff" hidden><h2>Needs a human</h2><div id="cases"></div><button class="primary" id="decide">Save decisions</button></section>
-    <section><h2 id="facts-title">What the agent understood</h2><div id="facts"></div></section>
-    <section><h2>Tomorrow's schedule</h2><div class="scroll" id="schedule"></div></section>
+    <section id="totals" hidden></section>
+    <section id="understood" hidden><h2 id="facts-title"></h2><div id="facts"></div></section>
+    <section><h2>Tomorrow's schedule</h2><div class="scroll" id="schedule"></div><div id="waiting"></div></section>
     <section id="all" hidden><h2>All calls</h2><div class="scroll" id="calls"></div></section>
   </div>
 </main>
+<footer><span>All customers are made up.</span><a href="https://github.com/devtejasx/shramii-voice-agent">Code and README</a><a href="https://github.com/devtejasx/shramii-voice-agent/blob/main/docs/integration_design.pdf">Integration design</a><a href="https://github.com/devtejasx/shramii-voice-agent/blob/main/output/test_cases.md">8 test cases</a></footer>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const words = t => { t = String(t ?? "").replaceAll("_", " ").toLowerCase(); return t && t[0].toUpperCase() + t.slice(1); };
+const words = t => { t = String(t ?? "").replaceAll("_", " ").toLowerCase(); t = t && t[0].toUpperCase() + t.slice(1); return t.replace(/^(Ac|Tv)$/, m => m.toUpperCase()); };
+const initials = name => name.split(" ").map(w => w[0]).join("").slice(0, 2);
 const KEYS = {1:"Confirm", 2:"Cancel", 3:"Reschedule"};
-let now = null, auto = false, busy = false;
+let day = null, now = null, auto = false, busy = false;
+let picked = null, given = [];   // who we call, and every answer so far: a restarted server can rebuild the call from these
 let turn = 0;                    // goes up with every action, so speech from an older step stops
 let mic = null, hears = null;    // the microphone that is on, and the one whose words we still accept
 let saying = null, clock = null;
 
-fetch("/api/customers").then(r => r.json()).then(list => list.forEach(c => $("who").add(new Option(`${c.id} ${c.name}`, c.id))));
 document.querySelector(".keys").innerHTML = [..."123456789"].map(k => `<button data-key="${k}">${k}${KEYS[k] ? `<small>${KEYS[k]}</small>` : ""}</button>`).join("");
 document.querySelectorAll("[data-key]").forEach(b => b.onclick = () => reply(b.dataset.key));
 
@@ -130,18 +155,25 @@ async function talk(before, mine) {
 async function post(url, body) {
   const mine = ++turn, before = now, started = Date.now();
   speechSynthesis.cancel(); mic?.abort(); mic = hears = null; busy = true; buttons();
+  if (typeof body.reply === "string" || body.reply === null) $("talk").insertAdjacentHTML("beforeend", bubble("customer", body.reply ?? "(no answer)"));
+  $("talk").insertAdjacentHTML("beforeend", `<div class="line typing" aria-hidden="true"><i></i><i></i><i></i></div>`); $("talk").scrollTop = 1e6; $("text").value = "";
   const tick = () => status(`Agent is thinking, ${Math.round((Date.now() - started) / 1000)} s`, "busy");
   tick(); clock = setInterval(tick, 1000);
   try {
     const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
     if (!r.ok) throw new Error(`Server error ${r.status}`);
-    now = await r.json(); clearInterval(clock); busy = false; if (!now.ask) auto = false; draw();
+    now = await r.json(); if ("reply" in body) given.push(body.reply);
+    clearInterval(clock); busy = false; if (!now.ask) auto = false; draw();
     await talk(before, mine);
-    if (auto && mine === turn) setTimeout(() => auto && mine === turn && reply(now.suggested), 700);
-  } catch (e) { clearInterval(clock); busy = auto = false; status(`${e.message}. Is the server still running?`); buttons(); }
+    if (auto && mine === turn) setTimeout(() => auto && mine === turn && reply(now.suggested), $("sound").checked ? 600 : 1300);
+  } catch (e) {
+    clearInterval(clock); busy = auto = false; if (now) draw(); else idle();
+    if (typeof body.reply === "string") $("text").value = body.reply;
+    status(`${e.message}. Please try again.`);
+  }
 }
-const reply = text => { if (!busy) post("/api/reply", {run_id: now.run_id, reply: text}); };
-function begin(withScript) { auto = withScript; now = null; clear(); post("/api/start", {customers: $("who").value ? [$("who").value] : null}); }
+const reply = text => { if (!busy) post("/api/reply", {run_id: now.run_id, reply: text, customers: picked, earlier: given}); };
+function begin(withScript) { auto = withScript; now = null; given = []; picked = $("who").value ? [$("who").value] : null; clear(); post("/api/start", {customers: picked}); }
 
 function listen() {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -164,57 +196,75 @@ function listen() {
 function stopListening() { const rec = mic; mic = null; rec.stop(); status("Check the text, then press Send."); buttons(); }
 
 // ---- the page ----
+const bubble = (who, text) => `<div class="line ${who}">${esc(text)}</div>`;
 function buttons() {
-  document.querySelectorAll("main button").forEach(b => b.disabled = busy || !now?.ask);
+  document.querySelectorAll(".pad button, #decide").forEach(b => b.disabled = busy || (!now?.ask && !b.closest("#again")));
+  document.querySelectorAll(".contact").forEach(b => b.disabled = busy);
   $("auto").textContent = auto ? "Stop script" : "Play script"; $("start").disabled = busy; $("auto").disabled = busy && !auto;
+  $("fill").disabled = busy || !now?.suggested;      // some customers have no scripted answer here, for example when they never pick up
   $("mic").textContent = mic ? "Stop mic" : "Mic"; $("mic").classList.toggle("on", !!mic);
 }
 function clear() {
-  $("facts-title").textContent = "What the agent understood"; $("facts").innerHTML = `<span class="muted" style="grid-column:1/-1">The customer's problem, landmark and time appear here as JSON.</span>`;
-  $("schedule").innerHTML = `<span class="muted">Built after the calls finish.</span>`; $("calls").innerHTML = ""; $("all").hidden = $("alert").hidden = $("handoff").hidden = true;
-  document.querySelectorAll("#agents li").forEach(li => li.className = "");
+  for (const id of ["alert", "handoff", "totals", "understood", "all", "menu", "details", "again"]) $(id).hidden = true;
+  $("talk").innerHTML = $("count").textContent = ""; document.querySelectorAll("#agents li").forEach(li => li.className = ""); drawBoard();
+}
+function idle() {                // the call list, before a call and after "Back to the call list"
+  now = null; clear();
+  $("face").textContent = "HF"; $("title").textContent = "Tomorrow's calls"; $("about").textContent = `${day.bookings.length} visits booked, ${day.waiting.length} people waiting`;
+  status("Tap a customer to answer the call yourself.");
+  $("talk").innerHTML = day.bookings.map(c => `<button class="contact" data-call="${c.id}"><span class="face" aria-hidden="true">${esc(initials(c.name))}</span><span><b>${esc(c.name)}</b><small>${esc(c.about)}</small></span><em>${c.language === "hi" ? "Hindi" : "English"}</em></button>`).join("");
+  document.querySelectorAll("[data-call]").forEach(b => b.onclick = () => { $("who").value = b.dataset.call; begin(false); });
+  $("talk").scrollTop = 0; buttons();
 }
 function draw() {
   const ask = now.ask, stage = ask?.stage, who = now.customer, calls = Object.entries(now.calls);
   if (who) {
-    $("title").textContent = `${who.id} ${who.name}`; $("face").textContent = who.name.split(" ").map(w => w[0]).join("").slice(0, 2);
-    $("about").textContent = `${words(who.appliance)}, ${who.slot ? `booked tomorrow ${who.slot}` : "on the waiting list"}`;
+    $("title").textContent = who.name; $("face").textContent = initials(who.name); $("about").textContent = `${words(who.appliance)}, ${who.slot ? `booked tomorrow ${who.slot}` : "on the waiting list"}`;
+    const place = day.bookings.findIndex(b => b.id === who.id) + 1; $("count").textContent = picked || !place || !ask ? "" : `${place} of ${day.bookings.length}`;
   }
-  status(!ask ? "All calls are done. Results are saved." : stage === "human" ? "Waiting for the dispatcher." : stage === "menu" ? `Attempt ${ask.attempt} of 2. Press a key.` : "Your turn to speak.");
+  status(!ask ? "All calls are done. Results are ready." : stage === "human" ? "Waiting for the dispatcher." : stage === "menu" ? `Attempt ${ask.attempt} of 2. Press a key.` : "Your turn to speak.");
   const used = {menu: calls.length, details: stage === "details" || calls.some(([, k]) => k.detail_status), faq: calls.some(([, k]) => k.faq?.length), decision: Object.keys(now.decisions).length, human: now.handoffs.length};
   for (const a in used) $(`a-${a}`).className = a === (stage || "decision") ? "active" : used[a] ? "used" : "";
 
-  $("talk").innerHTML = [...now.transcript, ...(ask?.say ? [["agent", ask.say]] : [])].map(([w, t]) => `<div class="line ${w}">${esc(t)}</div>`).join("");
-  $("menu").hidden = stage !== "menu"; $("details").hidden = stage !== "details"; $("handoff").hidden = stage !== "human"; $("text").value = ""; $("talk").scrollTop = 1e6;
+  $("talk").innerHTML = [...now.transcript, ...(ask?.say ? [["agent", ask.say]] : [])].map(l => bubble(...l)).join("");
+  $("menu").hidden = stage !== "menu"; $("details").hidden = stage !== "details"; $("handoff").hidden = stage !== "human"; $("again").hidden = !!ask; $("text").value = ""; $("talk").scrollTop = 1e6;
   if (stage === "human") $("cases").innerHTML = ask.cases.map(c => { const s = now.suggested[c.customer_id]; return `<div class="case">
-    <span class="tag ${c.type}">${words(c.type)}</span> <b>${c.customer_id} ${esc(now.names[c.customer_id])}</b><div>${esc(c.reason)}</div>` + (c.slot_held ? `
+    <span class="tag ${c.type}">${words(c.type)}</span> <b>${esc(now.names[c.customer_id])}</b><div>${esc(c.reason)}</div>` + (c.slot_held ? `
     <div class="row" data-id="${c.customer_id}"><select aria-label="Decision"><option value="keep">Keep visit</option><option value="release" ${s?.action === "release" ? "selected" : ""}>Free the slot</option></select>
     <input type="text" aria-label="Note" value="${esc(s?.note || "")}"></div>` : `<div class="muted">Call back only. The visit is not affected.</div>`) + "</div>"; }).join("");
 
-  drawFacts(calls.filter(([, k]) => k.details).at(-1));
-  if (now.schedule.length) drawSchedule();
+  drawFacts(calls.filter(([, k]) => k.details).at(-1)); drawBoard();
+  const plan = now.schedule, taken = plan.filter(r => r.customer_id).length, count = d => Object.values(now.decisions).filter(x => x.decision === d).length;
+  $("totals").hidden = !!picked || !plan.length;
+  $("totals").innerHTML = [[`${taken}/${plan.length}`, "slots filled for tomorrow"], [count("FILLED"), "given to people waiting"], [now.handoffs.length, "cases sent to a human"], [calls.length, "customers called"]].map(([n, t]) => `<div><span class="big">${n}</span>${t}</div>`).join("");
   $("all").hidden = calls.length < 2;
-  $("calls").innerHTML = `<table><tr><th>Customer</th><th>Call</th><th>Problem</th><th>Landmark</th><th>Time</th></tr>` + calls.map(([c, k]) => `<tr><td>${c} ${esc(now.names[c])}</td><td>${words(k.outcome)}</td>
-    <td>${esc(k.details?.appliance_problem || "-")}</td><td>${esc(k.details?.landmark || "-")}</td><td>${esc(words(k.details?.preferred_slot) || "-")}</td></tr>`).join("") + "</table>";
+  $("calls").innerHTML = `<table class="plain"><tr><th>Customer</th><th>Call</th><th>Problem</th><th>Landmark</th><th>Time</th></tr>` + calls.map(([c, k]) => `<tr><td>${esc(now.names[c])}</td><td>${words(k.outcome)}</td>
+    <td>${esc(k.details?.appliance_problem || "-")}</td><td>${esc(k.details?.landmark || "-")}</td><td>${esc(k.details?.other_day || words(k.details?.preferred_slot) || "-")}</td></tr>`).join("") + "</table>";
   const danger = calls.filter(([c, k]) => k.detail_status === "danger" && !now.human[c]);
   $("alert").hidden = !danger.length;      // shown the moment it is said on the phone, not after all calls end
-  $("alert").innerHTML = danger.map(([c, k]) => `<b>Call ${c} ${esc(now.names[c])} now.</b> Possible danger: ${esc(k.own_words.at(-1))}`).join("<br>");
+  $("alert").innerHTML = danger.map(([c, k]) => `<b>Call ${esc(now.names[c])} now.</b> Possible danger: ${esc(k.own_words.at(-1))}`).join("<br>");
   buttons();
 }
 function drawFacts(last) {
-  if (!last) return;
+  $("understood").hidden = !last || (!picked && !["menu", "details"].includes(now.ask?.stage)); if (!last) return;      // after a full run the plan comes first
   const [cid, k] = last, d = k.details;
   $("facts-title").textContent = `What the agent understood from ${now.names[cid]}`;
   const rows = {Problem: d.appliance_problem, Landmark: d.landmark, Day: d.other_day || words(d.preferred_day), Time: words(d.preferred_slot), "Change of plan": words(d.plan_change), Danger: d.is_dangerous ? "Yes" : "No"};
-  $("facts").innerHTML = "<dl>" + Object.entries(rows).filter(([n, v]) => v || n !== "Change of plan").map(([n, v]) => `<dt>${n}</dt><dd>${esc(v || "Not said")}</dd>`).join("") + `</dl><pre>${esc(JSON.stringify(d, null, 2))}</pre>` +
+  $("facts").innerHTML = "<dl>" + Object.entries(rows).filter(([n, v]) => v || (n !== "Change of plan" && !(n === "Time" && d.other_day))).map(([n, v]) => `<dt>${n}</dt><dd>${esc(v || "Not said")}</dd>`).join("") + `</dl><pre>${esc(JSON.stringify(d, null, 2))}</pre>` +
     (k.faq || []).map(f => `<p class="asked"><b>${esc(f.question)}</b><br>${esc(f.answer || "Not in the FAQ, so a human will answer.")}${f.sources?.length ? ` <span class="muted">Source: ${esc(f.sources.join(", "))}</span>` : ""}</p>`).join("");
 }
-function drawSchedule() {
-  const times = [...new Set(now.schedule.map(r => r.time))].sort(), people = [...new Set(now.schedule.map(r => r.technician))];
-  $("schedule").innerHTML = `<table class="board"><tr><th>Technician</th>${times.map(t => `<th>${t}</th>`).join("")}</tr>` + people.map(p => `<tr><th>${esc(p)}</th>` + times.map(t => {
-    const r = now.schedule.find(r => r.technician === p && r.time === t);
-    return r ? `<td><b>${r.customer_id ? `${r.customer_id} ${esc(r.customer)}` : "Free"}</b><span class="tag ${r.decision}">${words(r.decision)}</span>${r.decision === "NOT CALLED" ? "" : `<p>${esc(r.reason)}</p>`}</td>` : `<td class="muted">Not working</td>`;
+function drawBoard() {           // the booked visits first, then what each call changed, then the final plan
+  const plan = now?.schedule.length ? now.schedule : null, live = now?.ask && now.ask.stage !== "human" ? now.ask.customer_id : null;
+  const times = [...new Set(day.technicians.flatMap(t => t.slots))].sort();
+  $("schedule").innerHTML = `<table class="board"><tr><th></th>${times.map(t => `<th>${t}</th>`).join("")}</tr>` + day.technicians.map(t => `<tr><th>${esc(t.name)}</th>` + times.map(time => {
+    if (!t.slots.includes(time)) return `<td class="off">Not working</td>`;
+    const row = plan?.find(r => r.technician === t.name && r.time === time), b = day.bookings.find(b => b.technician === t.id && b.slot === time);
+    const who = row ? row.customer_id && {id: row.customer_id, name: row.customer, appliance: row.appliance} : b;
+    if (!who) return `<td class="EMPTY" data-t="${time}"><b>Free slot</b><small>${esc(row?.reason)}</small></td>`;
+    const state = row && row.decision !== "NOT CALLED" ? row.decision : who.id === live ? "" : now?.calls[who.id]?.outcome || "";
+    return `<td class="${state} ${who.id === live ? "live" : ""}" data-t="${time}"><b>${esc(who.name)}</b><small>${words(who.appliance)}</small>${who.id === live || state ? `<span class="tag">${who.id === live ? "On the phone" : words(state)}</span>` : ""}${row && state === row.decision ? `<p>${esc(row.reason)}</p>` : ""}</td>`;
   }).join("") + "</tr>").join("") + "</table>";
+  $("waiting").innerHTML = "<b>Waiting list</b>" + day.waiting.map(w => { const d = now?.decisions[w.id]; return `<span class="${d?.decision || ""} ${w.id === live ? "live" : ""}">${esc(w.name)}, ${words(w.appliance).replace(/^[A-Z][a-z]/, m => m.toLowerCase())}${w.id === live ? ": on the phone" : d?.decision === "FILLED" ? `: got ${d.slot.split("|")[1]}` : `, ${w.days_waiting} days`}</span>`; }).join("");
 }
 $("start").onclick = () => begin(false);
 $("auto").onclick = () => { if (!now?.ask && !auto) return begin(true); auto = !auto; buttons(); if (auto && !busy) reply(now.suggested); };      // plays the whole call, also from the start
@@ -223,6 +273,12 @@ $("fill").onclick = () => $("text").value = now.suggested || "";
 $("send").onclick = () => $("text").value.trim() && reply($("text").value.trim());
 $("decide").onclick = () => reply(Object.fromEntries([...document.querySelectorAll("[data-id]")].map(d => [d.dataset.id, {action: d.querySelector("select").value, note: d.querySelector("input").value || "No note"}])));
 $("mic").onclick = () => mic ? stopListening() : listen();
-clear(); buttons();
+$("again").onclick = () => idle();
+
+fetch("/api/day").then(r => r.json()).then(d => {
+  day = d; d.bookings.forEach(c => $("who").add(new Option(`${c.id} ${c.name}`, c.id)));
+  $("note").hidden = !d.online; $("note").textContent = d.note || ""; idle();
+  document.documentElement.style.setProperty("--above", `${$("phone").offsetTop}px`);      // so the phone always fits on the screen
+}).catch(() => status("The server did not answer. Please reload the page."));
 </script>
 </html>

@@ -9,11 +9,12 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from .graph import build_graph, new_day
-from .run import config_for, save_output, schedule_rows, scripted_answer
-from .store import CUSTOMERS, ROOT
+from .run import SCRIPT, config_for, save_output, schedule_rows, scripted_answer
+from .store import BOOKINGS, CUSTOMERS, ONLINE, ROOT, TECHNICIANS, WAITLIST
 
 app = FastAPI()
 graph = build_graph()
+NOTE = "Online demo: scripted replies use the 7B model's own recorded answers, and your own words are read with phrase rules. The full version is on GitHub."
 
 
 class Start(BaseModel):
@@ -23,13 +24,15 @@ class Start(BaseModel):
 class Reply(BaseModel):
     run_id: str
     reply: str | dict | None = None
+    customers: list[str] | None = None         # with the two fields below, a restarted server can rebuild the call
+    earlier: list[str | dict | None] = []
 
 
 def view(run_id: str, state: dict) -> dict:
     """What the page needs to draw: the open question, the call so far, the schedule and the human queue."""
     waiting = state.get("__interrupt__")
     ask = waiting[0].value if waiting else None
-    if not waiting:
+    if not waiting and not ONLINE:
         save_output({"run_id": run_id, **state})
     cid = (ask or {}).get("customer_id") or next(reversed(state["calls"]), None)     # after the last call, keep showing it
     return {"run_id": run_id, "ask": ask, "suggested": scripted_answer(ask) if ask else None,
@@ -43,9 +46,12 @@ def page():
     return FileResponse(ROOT / "web" / "index.html")
 
 
-@app.get("/api/customers")
-def customers():
-    return [{"id": c, "name": CUSTOMERS[c]["name"]} for c in new_day()["queue"]]
+@app.get("/api/day")
+def day():
+    """What the page shows before the first call: the booked visits, the waiting list and the technicians."""
+    about = {c: SCRIPT[c]["about"] for c in CUSTOMERS}
+    return {"online": ONLINE, "note": NOTE, "bookings": [{**b, "about": about[b["id"]]} for b in BOOKINGS.values()],
+            "waiting": [{**w, "about": about[w["id"]]} for w in WAITLIST.values()], "technicians": TECHNICIANS}
 
 
 @app.post("/api/start")
@@ -56,7 +62,12 @@ def start(body: Start):
 
 @app.post("/api/reply")
 def reply(body: Reply):
-    return view(body.run_id, graph.invoke(Command(resume={"reply": body.reply}), config_for(body.run_id)))
+    config = config_for(body.run_id)
+    if not graph.get_state(config).values:     # this server does not know the call, so it plays the earlier answers again
+        graph.invoke(new_day(body.customers), config)
+        for earlier in body.earlier:
+            graph.invoke(Command(resume={"reply": earlier}), config)
+    return view(body.run_id, graph.invoke(Command(resume={"reply": body.reply}), config))
 
 
 if __name__ == "__main__":

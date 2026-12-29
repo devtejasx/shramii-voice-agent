@@ -1,0 +1,12 @@
+# only what the public demo needs goes online
+/*
+!/api
+!/data
+!/online
+!/voice_agent
+!/web
+!/requirements.txt
+!/vercel.json
+**/__pycache__
+data/test_cases.json
+data/training_samples.jsonl

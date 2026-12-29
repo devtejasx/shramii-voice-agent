@@ -63,7 +63,16 @@ python -m voice_agent.web             # phone in the browser, http://localhost:5
 pytest                                # quick, needs no model
 ```
 
-The browser page can speak and listen through Chrome. **Play script** plays the whole run with the scripted customers, so you can watch it without typing. For traces, copy `.env.example` to `.env`, add a LangSmith key and run `python -m voice_agent.traces`. Without Docker, set `POSTGRES_URL` and `MONGO_URL` in `.env` to your own servers.
+The browser page can speak and listen through Chrome. Tap a customer to answer the call yourself, or press **Play script** to watch the whole run. For traces, copy `.env.example` to `.env`, add a LangSmith key and run `python -m voice_agent.traces`. Without Docker, set `POSTGRES_URL` and `MONGO_URL` in `.env` to your own servers.
+
+## The online version
+
+A free web host cannot run a 7B model, so the public page is a demo of the same graph and the same screens, with two differences:
+
+- **No model runs there.** Every scripted reply gets the answer that `qwen2.5:7b` gave on my laptop ([online/recorded.json](online/recorded.json), made with `python -m online.record`). Other words are read by phrase rules in [online/reader.py](online/reader.py). On 18 new replies the rules read 15 fully right the first time ([evals/replies_online.json](evals/replies_online.json)). I then fixed the other three.
+- **No databases.** Nothing a visitor types is saved.
+
+The checks for danger, time and "do not call me" are the same code. To judge the language part, please use the laptop version.
 
 ## Choices I made
 
