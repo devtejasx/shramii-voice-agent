@@ -63,7 +63,7 @@ python -m voice_agent.web             # phone in the browser, http://localhost:5
 pytest                                # quick, needs no model
 ```
 
-The browser page can speak and listen through Chrome. For traces, copy `.env.example` to `.env`, add a LangSmith key and run `python -m voice_agent.traces`. Without Docker, set `POSTGRES_URL` and `MONGO_URL` in `.env` to your own servers.
+The browser page can speak and listen through Chrome. **Play script** plays the whole run with the scripted customers, so you can watch it without typing. For traces, copy `.env.example` to `.env`, add a LangSmith key and run `python -m voice_agent.traces`. Without Docker, set `POSTGRES_URL` and `MONGO_URL` in `.env` to your own servers.
 
 ## Choices I made
 
