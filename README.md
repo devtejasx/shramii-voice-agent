@@ -9,7 +9,7 @@ A home appliance repair service has 10 visits tomorrow, 3 technicians and 4 peop
 - Flow diagram: [docs/graph.svg](docs/graph.svg), also shown below
 - Integration design, one page: [docs/integration_design.pdf](docs/integration_design.pdf)
 - 10 training samples: [data/training_samples.jsonl](data/training_samples.jsonl)
-- LangSmith traces: successful run: `ADD LINK`, failed run: `ADD LINK`
+- LangSmith traces: [successful run](https://smith.langchain.com/public/b18a2d55-02ad-4b91-8560-8361948b7b44/r), [failed run](https://smith.langchain.com/public/e55a6147-55c7-4004-b33f-336da6bce6d9/r) (the model server could not be reached)
 
 ## How it works
 
