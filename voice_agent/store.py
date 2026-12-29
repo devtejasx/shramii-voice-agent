@@ -1,39 +1,42 @@
-"""Mock data in, saved responses out. Every key press and reply is one row in SQLite."""
-import json
-import sqlite3
+"""What the agents need from the databases. With USE_DATABASES=0 (only the automated tests) it uses the JSON files and a list."""
+import os
 from pathlib import Path
+
+from . import databases
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUTPUT = ROOT / "output"
+USE_DATABASES = os.getenv("USE_DATABASES", "1") == "1"
 
-
-def load(name: str):
-    return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"))
-
-
-BOOKINGS = {b["id"]: b for b in load("bookings")}
-WAITLIST = {w["id"]: w for w in load("waitlist")}
-TECHNICIANS = load("technicians")
+load = databases.mock
+try:
+    _bookings, _waitlist, TECHNICIANS = databases.read_day() if USE_DATABASES else [load(n) for n in ("bookings", "waitlist", "technicians")]
+except databases.psycopg.Error as error:
+    raise SystemExit(f"PostgreSQL is not ready. Start the databases, then run: python -m voice_agent.databases\n({error})")
+BOOKINGS = {b["id"]: b for b in _bookings}
+WAITLIST = {w["id"]: w for w in _waitlist}
 CUSTOMERS = BOOKINGS | WAITLIST
+_test_responses: list[dict] = []
 
 
 def save_response(run_id: str, customer_id: str, step: str, attempt: int, raw: str | None, outcome: str) -> None:
-    """The primary key makes a repeated save (after a crash and resume) harmless."""
-    OUTPUT.mkdir(exist_ok=True)
-    db = sqlite3.connect(OUTPUT / "responses.db")
-    with db:
-        db.execute("""CREATE TABLE IF NOT EXISTS responses (
-            run_id TEXT, customer_id TEXT, step TEXT, attempt INTEGER, raw_input TEXT, outcome TEXT,
-            saved_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (run_id, customer_id, step, attempt))""")
-        db.execute("INSERT OR REPLACE INTO responses (run_id, customer_id, step, attempt, raw_input, outcome) "
-                   "VALUES (?, ?, ?, ?, ?, ?)", (run_id, customer_id, step, attempt, raw, outcome))
-    db.close()
+    if USE_DATABASES:
+        databases.save_response(run_id, customer_id, step, attempt, raw, outcome)
+    else:
+        _test_responses.append(dict(run_id=run_id, customer_id=customer_id, step=step, attempt=attempt, raw_input=raw, outcome=outcome))
 
 
 def read_responses(run_id: str) -> list[dict]:
-    db = sqlite3.connect(OUTPUT / "responses.db")
-    db.row_factory = sqlite3.Row
-    rows = [dict(r) for r in db.execute("SELECT * FROM responses WHERE run_id = ? ORDER BY rowid", (run_id,))]
-    db.close()
-    return rows
+    return databases.read_responses(run_id) if USE_DATABASES else [r for r in _test_responses if r["run_id"] == run_id]
+
+
+def set_do_not_call(customer_id: str, value: bool = True) -> None:
+    CUSTOMERS[customer_id]["do_not_call"] = value
+    if USE_DATABASES:
+        databases.set_do_not_call(customer_id, value)
+
+
+def save_run(state: dict) -> None:
+    if USE_DATABASES:
+        databases.save_run(state)

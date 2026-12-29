@@ -25,6 +25,13 @@ MESSAGES = {
                      "hi": "धन्यवाद, मैंने सब नोट कर लिया है। पक्का समय हम आपको मैसेज से भेजेंगे।"},
     "details_unclear": {"en": "Thank you. A person from our team will call you to complete the details.",
                         "hi": "धन्यवाद। बाकी जानकारी के लिए हमारी टीम आपको कॉल करेगी।"},
+    "not_home": {"en": "No problem. Tomorrow's booked visit is not confirmed any more.",
+                 "hi": "कोई बात नहीं। कल की बुक की हुई विज़िट अब पक्की नहीं है।"},
+    "vague_time": {"en": "I want to be sure about the time.", "hi": "मैं समय पक्का करना चाहता हूँ।"},
+    "slot_full": {"en": "That time is full right now. If it does not open up, a person from our team will call you with other times.",
+                  "hi": "वह समय अभी भरा हुआ है। अगर वह खाली नहीं हुआ, तो हमारी टीम दूसरे समय बताने के लिए कॉल करेगी।"},
+    "stop_calls": {"en": "Sorry for the trouble. We will not call you again. Goodbye.",
+                   "hi": "परेशानी के लिए माफ़ कीजिए। हम आपको दोबारा कॉल नहीं करेंगे। नमस्ते।"},
     "danger": {"en": "This can be dangerous. Please switch off the main power, do not touch the appliance and keep away from it. "
                      "A person from our team will call you right now.",
                "hi": "यह खतरनाक हो सकता है। कृपया मेन स्विच बंद करें, मशीन को न छुएँ और उससे दूर रहें। हमारी टीम आपको अभी कॉल करेगी।"},
@@ -36,6 +43,9 @@ FIELDS = {
     "appliance_problem": {"en": "what is wrong with the appliance", "hi": "मशीन में क्या खराबी है"},
     "landmark": {"en": "a landmark near your home", "hi": "घर के पास की कोई पहचान (लैंडमार्क)"},
     "preferred_slot": {"en": "what time suits you", "hi": "आपको कौन सा समय ठीक रहेगा"},
+    "exact_slot": {"en": "which of these times you want: 9 to 11, 11 to 1, 2 to 4 or 4 to 6",
+                   "hi": "इनमें से कौन सा समय चाहिए: 9 से 11, 11 से 1, 2 से 4 या 4 से 6"},
+    "new_time": {"en": "which other day or time suits you", "hi": "कौन सा दूसरा दिन या समय ठीक रहेगा"},
 }
 
 SPOKEN_SLOT = {

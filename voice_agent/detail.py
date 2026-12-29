@@ -6,9 +6,11 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.types import interrupt
 
 from .llm import chat_model
+from .calling import STOP
+from .decision import find_slot
 from .messages import say
 from .models import ReplyFacts, VisitDetails
-from .store import CUSTOMERS, save_response
+from .store import CUSTOMERS, save_response, set_do_not_call
 
 MAX_QUESTIONS = 2
 
@@ -21,15 +23,18 @@ Time words: subah / morning = 09-11. 9-10 baje = 09-11. 11-12 baje, dopahar 12 =
 4-5 baje, shaam / evening = 16-18. kabhi bhi / anytime = any.
 "Same time", "booked time", "wahi time", "yahi samay" = booked_time. "kal" = tomorrow, "parso" = day after tomorrow.
 Days: somvaar = Monday, mangalvaar = Tuesday, budhvaar = Wednesday, guruvaar = Thursday, shukravaar = Friday, shanivaar = Saturday.
+Vague times such as "after lunch", "sometime", "maybe", "shayad" are not a time: use null.
+plan_change: "I will not be home", "ghar par nahi rahunga", "I am travelling" = not_home. "I do not need the visit" = cancel. \
+"Do not call me again", "call mat karna" = stop_calls.
 Place words: ke saamne = opposite. ke peeche = behind. ke paas = near. ke bagal mein = next to. ke upar = above.
 Danger words: chingaari = sparks. jalne ki smell = burning smell. dhuaan = smoke. current / jhatka = electric shock. aag = fire.
 
 Examples:
 Reply: "Mixer band pada hai, ghar post office ke peeche, parso subah aana"
 {{"appliance_problem": "mixer does not start", "landmark": "behind the post office", "preferred_slot": "09-11", \
- "other_day": "day after tomorrow morning", "is_dangerous": false, "customer_question": null}}
+ "other_day": "day after tomorrow morning", "plan_change": null, "is_dangerous": false, "customer_question": null}}
 Reply: "theek hai ji"
-{{"appliance_problem": null, "landmark": null, "preferred_slot": null, "other_day": null, \
+{{"appliance_problem": null, "landmark": null, "preferred_slot": null, "other_day": null, "plan_change": null, \
 "is_dangerous": false, "customer_question": null}}"""),
     # The part that changes comes last, so Ollama can reuse its work on the fixed part above. This makes calls much faster.
     ("human", """Appliance: {appliance}. Visit booked for tomorrow, {slot} (24-hour clock). We asked for: {asked_for}.
@@ -43,14 +48,18 @@ DANGER = re.compile(r"\b(sparks?|sparking|smoke|burning|on fire|electric shock|g
 # The model sometimes fills in a time that nobody said. A time only counts if the reply has a word about time in it.
 TIME = re.compile(r"\b(times?|samay|baje|\d+ ?(am|pm)|o'?clock|between \d+|at \d+|same|booked|morning|afternoon|noon|evening|subah|"
                   r"dopahar|shaam|sham|any ?time|whenever|kabhi|kal|tomorrow)\b|समय|टाइम|बजे|सुबह|दोपहर|शाम|कभी|कल", re.IGNORECASE)
+VAGUE = re.compile(r"\b(may ?be|perhaps|some ?time|after lunch|not sure|shayad|lunch ke baad|dekhte hain)\b|शायद|लंच के बाद", re.IGNORECASE)
+NOT_HOME = re.compile(r"\b(not|won'?t) be (at )?home|not at home|ghar (par|pe|mein) nahi|घर (पर|में) नहीं", re.IGNORECASE)
 ANY_TIME = re.compile(r"\b(any ?time|whenever|kabhi bhi)\b|कभी भी", re.IGNORECASE)
 OTHER_DAY = re.compile(r"\b((mon|tues|wednes|thurs|fri|satur|sun)day|day after|next week|parso|somvaa?r|mangalvaa?r|budhvaa?r|guruvaa?r|"
                        r"shukravaa?r|shanivaa?r|ravivaa?r|itvaa?r)\b|परसों|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार", re.IGNORECASE)
 
 
-def check_time(reply: str, facts: ReplyFacts) -> ReplyFacts:
+def check_time(reply: str, facts: ReplyFacts, booked: str = "") -> ReplyFacts:
     """Compare the time the model read with the words in the reply. When they do not fit, drop it, so we ask again."""
-    if not TIME.search(reply):
+    if not TIME.search(reply) or VAGUE.search(reply):
+        facts.preferred_slot = None
+    elif facts.plan_change == "not_home" and facts.preferred_slot in ("booked_time", "any", booked):
         facts.preferred_slot = None
     elif ANY_TIME.search(reply):
         facts.preferred_slot = "any"
@@ -60,13 +69,22 @@ def check_time(reply: str, facts: ReplyFacts) -> ReplyFacts:
     return facts
 
 
-def extract(reply: str, customer: dict, slot: str, asked_for: list[str]) -> ReplyFacts:
+def ask_model(reply: str, customer: dict, slot: str, asked_for: list[str]) -> ReplyFacts:
     chain = PROMPT | chat_model().with_structured_output(ReplyFacts, method="json_schema").with_retry(stop_after_attempt=2)
-    facts = chain.invoke({"reply": reply, "appliance": customer["appliance"].replace("_", " "), "slot": slot,
-                          "asked_for": ", ".join(asked_for).replace("_", " ")}, {"run_name": "extract_details"})
+    return chain.invoke({"reply": reply, "appliance": customer["appliance"].replace("_", " "), "slot": slot,
+                         "asked_for": ", ".join(asked_for).replace("_", " ")}, {"run_name": "extract_details"})
+
+
+def extract(reply: str, customer: dict, slot: str, asked_for: list[str]) -> ReplyFacts:
+    """The model reads the reply, then plain code checks the parts where a mistake would hurt."""
+    facts = ask_model(reply, customer, slot, asked_for)
     if DANGER.search(reply):
         facts.is_dangerous = True
-    return check_time(reply, facts)
+    if STOP.search(reply):
+        facts.plan_change = "stop_calls"
+    elif NOT_HOME.search(reply):
+        facts.plan_change = "not_home"
+    return check_time(reply, facts, slot)
 
 
 def merge(old: VisitDetails, new: ReplyFacts) -> VisitDetails:
@@ -76,13 +94,25 @@ def merge(old: VisitDetails, new: ReplyFacts) -> VisitDetails:
     return old.model_copy(update=known).with_day()
 
 
+def is_free_now(state: dict, cid: str, details: VisitDetails) -> bool:
+    """Can we give the time they asked for, as far as we know during this call? The decision agent has the final word."""
+    booked = state["assigned"][cid].split("|")[1]
+    if details.preferred_day == "another_day" or details.preferred_slot in ("booked_time", "any", booked):
+        return True
+    gone = [c for c, k in state["calls"].items() if k["outcome"] == "cancelled" or k.get("details", {}).get("preferred_day") == "another_day"]
+    taken = {c: s for c, s in state["assigned"].items() if c not in gone}
+    return find_slot(CUSTOMERS[cid]["appliance"], [details.preferred_slot], taken) is not None
+
+
 def detail_agent(state: dict, config: RunnableConfig) -> dict:
     cid = state["current"]
     customer, call = CUSTOMERS[cid], state["calls"][cid]
     details = VisitDetails(**call.get("details", {}))
     asked = call.get("questions_asked", 0) + 1
     missing = details.missing()
-    question = say("ask", customer, missing=missing)
+    lead = call.get("lead")                       # what we learned from the last reply, said before the next question
+    fields = ["exact_slot" if lead == "vague_time" and f == "preferred_slot" else f for f in missing]
+    question = (say(lead, customer) + " " if lead else "") + say("ask", customer, missing=fields)
 
     raw = interrupt({"stage": "details", "customer_id": cid, "attempt": asked, "say": question})["reply"] or ""
 
@@ -96,22 +126,36 @@ def detail_agent(state: dict, config: RunnableConfig) -> dict:
     if facts:
         details = merge(details, facts)
 
+    outcome = call["outcome"]
     if details.is_dangerous:
         status, closing = "danger", "danger"
+    elif details.plan_change == "stop_calls":
+        status, closing, outcome = "stopped", "stop_calls", "do_not_call"
+        set_do_not_call(cid)
+    elif details.plan_change == "cancel":
+        status, closing, outcome = "complete", "cancelled", "cancelled"
     elif status == "ok" and not details.missing():
         status, closing = "complete", "details_done"
+        if not is_free_now(state, cid, details):
+            closing = "slot_full"
     elif status != "ok" or asked >= MAX_QUESTIONS:
         status, closing = ("unclear" if status == "ok" else status), "details_unclear"
     else:
         status, closing = "asking", None
 
     save_response(config["configurable"]["thread_id"], cid, "details", asked, raw, status)
-    open_question = facts.customer_question if facts and status != "danger" else None
+    if details.plan_change == "not_home":         # pressed 1 but will not be home, so it is not a confirmed visit
+        outcome = "reschedule"
+    lead = None
+    if status == "asking" and facts:
+        lead = "not_home" if facts.plan_change == "not_home" else "vague_time" if VAGUE.search(raw) else None
+
+    open_question = facts.customer_question if facts and status not in ("danger", "stopped") else None
     goodbye = say(closing, customer) if closing else None
     lines = [["agent", question], ["customer", raw or "(silence)"]]
     if goodbye and not open_question:       # with an open question, the FAQ agent answers first and then says goodbye
         lines.append(["agent", goodbye])
-    call = {**call, "details": details.model_dump(), "detail_status": status, "questions_asked": asked,
+    call = {**call, "outcome": outcome, "lead": lead, "details": details.model_dump(), "detail_status": status, "questions_asked": asked,
             "own_words": call.get("own_words", []) + [raw], "transcript": call["transcript"] + lines,
             "open_question": open_question, "goodbye": goodbye}
     return {"calls": {cid: call}}

@@ -24,10 +24,11 @@
         "preferred_day": "tomorrow",
         "preferred_slot": "booked_time",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 39.6
+      "seconds": 14.5
     },
     {
       "input": "Ice is not forming. Close to Lotus Hospital. Could the technician come at 10 in the morning?",
@@ -44,10 +45,11 @@
         "preferred_day": "tomorrow",
         "preferred_slot": "09-11",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 20.3
+      "seconds": 15.2
     },
     {
       "input": "एसी बहुत आवाज़ कर रहा है। हम थाने के पास रहते हैं।",
@@ -65,10 +67,11 @@
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 26.5
+      "seconds": 28.1
     },
     {
       "input": "Switch on karte hi aag jaisi smell aur dhuaan aata hai. Nehru Stadium ke paas. Jaldi aao.",
@@ -82,14 +85,15 @@
       },
       "got": {
         "appliance_problem": "burning smell and smoke when turned on",
-        "landmark": "next to Nehru Stadium",
+        "landmark": "near Nehru Stadium",
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": true,
         "customer_question": null
       },
-      "seconds": 22.1
+      "seconds": 29.7
     },
     {
       "input": "The drum makes a loud noise. Opposite Royal Cinema. I am out of town, please come on Saturday morning.",
@@ -105,12 +109,13 @@
         "appliance_problem": "loud noise from the drum",
         "landmark": "opposite Royal Cinema",
         "preferred_day": "another_day",
-        "preferred_slot": "09-11",
+        "preferred_slot": null,
         "other_day": "shukravaar subah",
+        "plan_change": "not_home",
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 22.3
+      "seconds": 29.2
     },
     {
       "input": "Buttons kaam nahi kar rahe. Kya aap UPI lete ho?",
@@ -123,15 +128,16 @@
         "question": false
       },
       "got": {
-        "appliance_problem": "microwave buttons not working",
+        "appliance_problem": "microwave buttons are not working",
         "landmark": null,
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 19.6
+      "seconds": 18.1
     },
     {
       "input": "मशीन से पानी लीक हो रहा है, गांधी पार्क के सामने, शुक्रवार को आइए",
@@ -149,10 +155,11 @@
         "preferred_day": "another_day",
         "preferred_slot": null,
         "other_day": "friday",
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 23.8
+      "seconds": 22.6
     },
     {
       "input": "Haan ji boliye",
@@ -170,10 +177,11 @@
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 19.8
+      "seconds": 19.1
     }
   ]
 }

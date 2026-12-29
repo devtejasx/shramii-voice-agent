@@ -4,8 +4,11 @@ AI/ML intern assignment for Shramii, by Tejas Nagmote.
 
 A home appliance repair service has 10 visits tomorrow, 3 technicians and 4 people on a waiting list. This project calls every customer, collects the visit details in Hindi or English, answers questions from a FAQ, and builds a schedule in which every decision has a one-line reason. All data is made up.
 
-- Result of a full run: [output/schedule.md](output/schedule.md) and [output/result.json](output/result.json)
+- **Results for the 8 test cases:** [output/test_cases.md](output/test_cases.md)
+- Result of a full day: [output/schedule.md](output/schedule.md) and [output/result.json](output/result.json)
+- Flow diagram: [docs/graph.svg](docs/graph.svg), also shown below
 - Integration design, one page: [docs/integration_design.pdf](docs/integration_design.pdf)
+- 10 training samples: [data/training_samples.jsonl](data/training_samples.jsonl)
 - LangSmith traces: successful run: `ADD LINK`, failed run: `ADD LINK`
 
 ## How it works
@@ -19,28 +22,48 @@ A home appliance repair service has 10 visits tomorrow, 3 technicians and 4 peop
 | Detail agent | [detail.py](voice_agent/detail.py) | Free text to JSON with LangChain structured output, asks again only for what is missing |
 | FAQ agent | [rag.py](voice_agent/rag.py) | Finds passages, answers from them, or passes the question to a human |
 | Decision agent | [decision.py](voice_agent/decision.py) | Builds the schedule, offers free slots, lists cases for a human |
-| Saved responses | [store.py](voice_agent/store.py) | One SQLite row for every key, silence and reply |
+| Databases | [databases.py](voice_agent/databases.py), [schema.sql](db/schema.sql) | Reads the day from PostgreSQL, saves the results to PostgreSQL and MongoDB |
+| Test cases | [testcases.py](voice_agent/testcases.py), [test_cases.json](data/test_cases.json) | Runs the 8 cases from the assignment |
 
 The graph stops at `interrupt()` each time it needs a customer or a dispatcher. The answer can come from the script, the terminal or the browser page, so all three use the same graph.
 
+## Which data goes in which database
+
+| Database | Data | Why it belongs there |
+|---|---|---|
+| PostgreSQL | customers, visits, technicians and their hours, waiting list | Fixed columns that point to each other. Foreign keys stop a visit for an unknown customer or outside a technician's hours. |
+| PostgreSQL | call responses | Every row has the same few columns, and we count and filter them, for example all "no answer" rows. |
+| PostgreSQL | final schedule | It must never be half saved or double-booked. It needs transactions and a primary key. |
+| MongoDB | call transcripts | A list of lines with a different length for each call, always read as one whole. |
+| MongoDB | extracted JSON | The fields change when the prompt changes. A new field needs no table change. |
+| MongoDB | agent decision logs | Each has a different mix of reasons, human cases and dispatcher notes. |
+
+**The same technician slot cannot be booked twice.** The primary key of `schedule` is `(service_date, technician_id, slot)`, so PostgreSQL refuses a second booking even if the code has a bug. The new schedule is saved in one transaction, so if one row is refused, the old schedule stays. [test_databases.py](tests/test_databases.py) proves this.
+
+The two queries for the demo are [tomorrow's schedule by technician](db/tomorrow_schedule.sql) (SQL) and [cases sent to a human](db/human_cases.js) (MongoDB). `python -m voice_agent.databases report` runs both and shows one saved document.
+
 ## Run it
 
-You need Python 3.12 and [Ollama](https://ollama.com). No paid API is used.
+You need Python 3.12, [Ollama](https://ollama.com), and Docker for the two databases. No paid API is used.
 
 ```
+docker compose up -d                  # PostgreSQL on 5433, MongoDB on 27018
 ollama pull qwen2.5:7b
 ollama pull all-minilm
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+python -m voice_agent.databases       # create the tables and load the mock data
 
-python -m voice_agent simulate        # all calls, with scripted customers
+python -m voice_agent simulate        # a full day with scripted customers
+python -m voice_agent.testcases       # the 8 test cases
+python -m voice_agent.databases report
 python -m voice_agent call B01        # you play the customer in the terminal
 python -m voice_agent.web             # phone in the browser, http://localhost:5055
 pytest                                # quick, needs no model
 ```
 
-The browser page can speak and listen through Chrome. For traces, copy `.env.example` to `.env`, add a LangSmith key and run `python -m voice_agent.traces`.
+The browser page can speak and listen through Chrome. For traces, copy `.env.example` to `.env`, add a LangSmith key and run `python -m voice_agent.traces`. Without Docker, set `POSTGRES_URL` and `MONGO_URL` in `.env` to your own servers.
 
 ## Choices I made
 
@@ -48,6 +71,9 @@ The browser page can speak and listen through Chrome. For traces, copy `.env.exa
 - **A waiting customer is also called before a technician is sent.** Otherwise a filled slot could still be a locked home. If they do not answer, the next person gets the offer.
 - **No answer does not free a slot.** The slot is held until the dispatcher says keep or release. If it is released, the graph goes back and offers it to the waiting list.
 - **Danger is checked twice.** The model marks it, and a list of danger words in both languages catches what the model misses. The agent then gives fixed safety advice and stops asking questions.
+- **A "yes" can change.** If a customer presses 1 and then says they will not be home, the visit is not confirmed any more and the slot is freed.
+- **A vague time is not a time.** "After lunch, maybe" leads to one more question with the exact time slots.
+- **"Do not call me again" is saved at once.** No later run dials that customer. A person decides on the visit and tells them by message.
 - **FAQ answers are checked in code.** The model must name the passage it used, and every number in the answer must be in that passage. If not, the question goes to a human.
 - **If the model fails, a human gets the call** with the customer's own words. The run does not stop.
 
@@ -57,8 +83,9 @@ I wrote the expected answers by hand and ran the real model (`qwen2.5:7b`) on th
 
 | Check | Result |
 |---|---|
+| The 8 test cases from the assignment | [8 of 8](output/test_cases.md) |
 | 8 new Hindi, Hinglish and English replies, not used while improving the prompt | problem 8/8, landmark 8/8, day 8/8, time 8/8, danger 8/8, question to us 6/7 |
-| 16 replies I used while improving the prompt | problem 14/15, landmark 16/16, day 15/16, time 16/16, danger 16/16, question to us 14/14 |
+| 16 replies I used while improving the prompt (measured before I added `plan_change`) | problem 14/15, landmark 16/16, day 15/16, time 16/16, danger 16/16, question to us 14/14 |
 | 12 FAQ questions, 5 of them with no answer in the FAQ | 6 of 7 answered correctly, 5 of 5 passed to a human |
 
 These sets are small, so they show that it works, not how it would do with thousands of customers. The mistakes I know about:

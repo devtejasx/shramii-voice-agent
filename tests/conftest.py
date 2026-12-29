@@ -1,10 +1,14 @@
 """The tests need no model: a small fake reads the scripted replies, so every run is quick and gives the same result."""
-import pytest
+import os
+
+os.environ["USE_DATABASES"] = "0"      # before voice_agent is imported
+
+import pytest  # noqa: E402
 
 from voice_agent import detail, rag, store
 from voice_agent.models import ReplyFacts
 
-EMPTY = dict(appliance_problem=None, landmark=None, preferred_slot=None, other_day=None,
+EMPTY = dict(appliance_problem=None, landmark=None, preferred_slot=None, other_day=None, plan_change=None,
              is_dangerous=False, customer_question=None)
 SAME = dict(EMPTY, appliance_problem="fault", landmark="near a temple", preferred_slot="booked_time")
 FACTS = {

@@ -28,6 +28,8 @@ def why_human(call: dict) -> str | None:
         return f"No answer after {call['attempts']} calls, so the home may be locked"
     if call["outcome"] == "wrong_key":
         return f"Pressed a wrong key {call['attempts']} times, so we do not know if the visit is wanted"
+    if call["outcome"] == "do_not_call":
+        return "Asked us not to call again, so the agent will not phone. Decide on the visit and tell them by message"
     status = call.get("detail_status", "complete")
     if status == "danger":
         return f"URGENT, possible danger. Customer said: \"{call['own_words'][-1]}\""
@@ -37,6 +39,16 @@ def why_human(call: dict) -> str | None:
     if status.startswith("model_error"):
         return "The language model failed on this call, so nobody has read the reply yet"
     return None
+
+
+NEW_DAY = "They gave no new day, so a person must ask for one"
+
+
+def needs_new_day(call: dict) -> bool:
+    """Will not be home at the booked time, and we still do not know when they want the visit."""
+    details = call.get("details", {})
+    return (call.get("detail_status") == "unclear" and details["plan_change"] == "not_home"
+            and details["preferred_day"] != "another_day" and not details["preferred_slot"])
 
 
 def note(decision: str, reason: str, slot: str | None = None) -> dict:
@@ -61,11 +73,15 @@ def plan(calls: dict, assigned: dict, human: dict) -> tuple[dict, dict, list[str
                 decisions[cid] = note("RELEASED", f"Dispatcher freed the slot: {human[cid]['note']}")
             else:
                 decisions[cid] = note("KEEP", f"Dispatcher kept the visit: {human[cid]['note']}", slot)
-        elif problem:
+        elif needs_new_day(call):
+            assigned.pop(cid, None)
+            decisions[cid] = note("REBOOK", "Will not be home tomorrow, so the slot is free. " + NEW_DAY)
+        elif problem and not (call.get("detail_status") == "unclear" and details["preferred_day"] == "another_day"):
             decisions[cid] = note("HUMAN", problem, slot)
         elif call["outcome"] == "cancelled":
             assigned.pop(cid, None)
-            decisions[cid] = note("CANCELLED", "Customer pressed 2, so the slot is free")
+            how = "said they do not want the visit" if call.get("details") else "pressed 2"
+            decisions[cid] = note("CANCELLED", f"Customer {how}, so the slot is free")
         elif details["preferred_day"] == "another_day":
             assigned.pop(cid, None)
             decisions[cid] = note("REBOOK", f"Wants {details['other_day'] or 'another day'}, so tomorrow's slot is free")
@@ -105,13 +121,14 @@ def plan(calls: dict, assigned: dict, human: dict) -> tuple[dict, dict, list[str
                 decisions[cid] = note("WAITING", f"Dispatcher freed the slot: {human[cid]['note']}")
             else:
                 decisions[cid] = note("FILLED", f"Dispatcher kept the visit: {human[cid]['note']}", slot)
-        elif call["outcome"] in ("no_answer", "wrong_key", "cancelled"):
+        elif call["outcome"] in ("no_answer", "wrong_key", "cancelled", "do_not_call"):
             assigned.pop(cid, None)
-            said = {"no_answer": "Did not answer", "wrong_key": "Pressed a wrong key on", "cancelled": "Declined"}[call["outcome"]]
+            said = {"no_answer": "Did not answer", "wrong_key": "Pressed a wrong key on", "cancelled": "Declined",
+                    "do_not_call": "Asked for no more calls at"}[call["outcome"]]
             decisions[cid] = note("WAITING", f"{said} the offer, so the slot goes to the next person")
-        elif problem:
+        elif problem and not needs_new_day(call):
             decisions[cid] = note("HUMAN", problem, slot)
-        elif not slot or details["preferred_day"] == "another_day" or details["preferred_slot"] not in ("booked_time", "any", slot[3:]):
+        elif not slot or needs_new_day(call) or details["preferred_day"] == "another_day" or details["preferred_slot"] not in ("booked_time", "any", slot[3:]):
             assigned.pop(cid, None)
             decisions[cid] = note("WAITING", "Wanted a different time from the one offered, so the slot goes to the next person")
         else:
@@ -121,6 +138,9 @@ def plan(calls: dict, assigned: dict, human: dict) -> tuple[dict, dict, list[str
     offers = []
     for cid, person in sorted(WAITLIST.items(), key=lambda item: -item[1]["days_waiting"]):
         if cid in calls:        # decided in step 3
+            continue
+        if person.get("do_not_call"):
+            decisions[cid] = note("WAITING", "Asked us not to call, so no offer was made")
             continue
         slot = find_slot(person["appliance"], person["can_take"], assigned)
         if slot:
@@ -145,6 +165,8 @@ def open_cases(state: dict) -> list[dict]:
             cases.append({"customer_id": cid, "type": "urgent" if "URGENT" in decision["reason"] else "unclear",
                           "reason": decision["reason"], "slot_held": decision["slot"]})
     for cid, call in state["calls"].items():
+        if needs_new_day(call) and cid not in state["shown"]:
+            cases.append({"customer_id": cid, "type": "callback", "reason": "Will not be home tomorrow. " + NEW_DAY, "slot_held": None})
         for item in call.get("faq", []):
             if not item["answered"] and cid not in state["shown"]:
                 cases.append({"customer_id": cid, "type": "callback", "slot_held": None,

@@ -1,0 +1,12 @@
+# The two databases, on the ports the project expects:  docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: homefix
+      POSTGRES_DB: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust     # mock data on your own computer only
+    ports: ["127.0.0.1:5433:5432"]
+  mongo:
+    image: mongo:8
+    ports: ["127.0.0.1:27018:27017"]

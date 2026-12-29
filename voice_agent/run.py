@@ -8,7 +8,7 @@ from langsmith import traceable
 
 from .decision import ALL_SLOTS, TECH
 from .graph import build_graph, new_day
-from .store import BOOKINGS, CUSTOMERS, OUTPUT, load, read_responses
+from .store import BOOKINGS, CUSTOMERS, OUTPUT, load, read_responses, save_run
 
 SCRIPT = load("scripted_customers")
 
@@ -56,10 +56,11 @@ def save_output(state: dict) -> str:
     """A full day goes to result.json and schedule.md. A run with only some customers must not overwrite it."""
     full = set(BOOKINGS) <= set(state["calls"])
     json_name, table_name = ("result.json", "schedule.md") if full else ("partial.json", "partial.md")
-    OUTPUT.mkdir(exist_ok=True)
+    save_run(state)                 # PostgreSQL and MongoDB
+    OUTPUT.mkdir(exist_ok=True)     # the same result as files, easy to read on GitHub
     result = {"run_id": state["run_id"], "schedule": schedule_rows(state), "decisions": state["decisions"],
               "human_queue": state["handoffs"], "calls": state["calls"], "responses": read_responses(state["run_id"])}
-    (OUTPUT / json_name).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUTPUT / json_name).write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
     lines = ["# Tomorrow's schedule", "", "| Technician | Time | Customer | Appliance | Decision | Reason |", "|---|---|---|---|---|---|"]
     lines += [f"| {r['technician']} | {r['time']} | {r['customer_id'] or '-'} {r['customer'] or ''} | {r['appliance'] or '-'} "

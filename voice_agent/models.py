@@ -17,6 +17,8 @@ class ReplyFacts(BaseModel):
         description="booked_time if they accept the booked time. null if no time was said.")
     other_day: str | None = Field(
         description="Only if they want a day that is not tomorrow: that day in English, e.g. 'Friday evening'. Otherwise null.")
+    plan_change: Literal["not_home", "cancel", "stop_calls"] | None = Field(
+        description="not_home if they will not be home; cancel if they want no visit; stop_calls if we must not call again. Otherwise null.")
     is_dangerous: bool = Field(description="true only for fire, sparks, burning smell, electric shock or gas leak.")
     customer_question: str | None = Field(description="A question the customer asks US, in English. null if they ask nothing.")
 
@@ -29,6 +31,7 @@ class VisitDetails(BaseModel):
     preferred_day: Literal["tomorrow", "another_day"] | None = None
     preferred_slot: Literal["booked_time", "09-11", "11-13", "14-16", "16-18", "any"] | None = None
     other_day: str | None = None
+    plan_change: Literal["not_home", "cancel", "stop_calls"] | None = None
     is_dangerous: bool = False
 
     def with_day(self) -> "VisitDetails":
@@ -42,7 +45,7 @@ class VisitDetails(BaseModel):
         """The details we still have to ask for."""
         gaps = [name for name in ("appliance_problem", "landmark") if not getattr(self, name)]
         if not self.preferred_slot and self.preferred_day != "another_day":
-            gaps.append("preferred_slot")
+            gaps.append("new_time" if self.plan_change == "not_home" else "preferred_slot")
         return gaps
 
 

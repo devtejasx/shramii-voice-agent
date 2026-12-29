@@ -38,7 +38,7 @@ def main():
         sys.exit(__doc__)
     table = save_output(state)
     print("\n" + (OUTPUT / table).read_text(encoding="utf-8"))
-    print(f"Saved: {OUTPUT / table}, the same as .json, and responses.db")
+    print(f"Saved: {OUTPUT / table}, the same as .json, PostgreSQL and MongoDB")
 
 
 if __name__ == "__main__":

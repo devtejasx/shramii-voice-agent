@@ -19,7 +19,7 @@ svg text { font-family:"Segoe UI",Arial,sans-serif; font-size:12px; fill:#1c2430
 <text class="b" x="335" y="27">Voice agent service</text>
 <text class="b" x="345" y="56">API and webhook receiver</text><text class="s" x="345" y="73">checks signature, saves event,</text><text class="s" x="345" y="87">returns 200 at once</text>
 <text class="b" x="345" y="137">Job queue and scheduler</text><text class="s" x="345" y="154">6 pm start, retries, call hours</text>
-<text class="b" x="345" y="210">PostgreSQL</text><text class="s" x="345" y="227">tables below, plus the</text><text class="s" x="345" y="242">LangGraph checkpoints, so a</text><text class="s" x="345" y="257">stopped call can continue</text>
+<text class="b" x="345" y="210">PostgreSQL and MongoDB</text><text class="s" x="345" y="227">tables below, plus LangGraph</text><text class="s" x="345" y="242">checkpoints in PostgreSQL, so</text><text class="s" x="345" y="257">a stopped call can continue</text>
 <text class="b" x="550" y="56">LangGraph workers</text><text class="s" x="550" y="76">1. Calling agent</text><text class="s" x="550" y="93">2. Detail agent + FAQ (RAG)</text><text class="s" x="550" y="110">3. Decision agent</text><text class="s" x="550" y="132">one thread per service day</text><text class="s" x="550" y="149">pauses at interrupt()</text>
 <text class="b" x="550" y="210">Outbox sender</text><text class="s" x="550" y="227">sends decisions to the platform</text><text class="s" x="550" y="242">with retries, and traces to</text><text class="s" x="550" y="257">LangSmith with names hidden</text>
 <text class="b" x="877" y="42">Phone provider</text><text class="s" x="877" y="60">places the call, plays speech,</text><text class="s" x="877" y="75">returns keys and speech text</text><text class="s" x="877" y="96">(Exotel, Twilio or similar)</text>
@@ -36,14 +36,17 @@ svg text { font-family:"Segoe UI",Arial,sans-serif; font-size:12px; fill:#1c2430
 <tr><td><code>call.status</code>, <code>call.input</code></td><td>Webhooks from the phone provider. Resume the paused graph with the key or speech.</td></tr>
 <tr><td><code>POST /cases/{id}/decision</code></td><td>Our API. The dispatcher keeps or releases a slot.</td></tr>
 </table></div>
-<div><h2>Database tables (ours)</h2><table>
-<tr><td><code>call_jobs</code></td><td>id, booking_id, service_date, attempt, status, next_try_at. Unique: booking_id + service_date + attempt</td></tr>
-<tr><td><code>call_responses</code></td><td>job_id, step, raw_input, outcome, created_at. Every key, silence and reply</td></tr>
-<tr><td><code>visit_details</code></td><td>booking_id, problem, landmark, day, slot, is_dangerous, own_words, model_name</td></tr>
-<tr><td><code>decisions</code></td><td>booking_id, decision, technician_id, slot, reason, decided_by (agent or person)</td></tr>
-<tr><td><code>human_cases</code></td><td>booking_id, type, reason, slot_held, status, assigned_to, due_at</td></tr>
+<div><h2>Database tables</h2><table>
+<tr><td colspan="2"><b>PostgreSQL</b>, built in this project</td></tr>
+<tr><td><code>customers</code>, <code>visits</code>, <code>technicians</code>, <code>waiting_list</code></td><td>Copied from the platform. Customers have a do_not_call mark.</td></tr>
+<tr><td><code>call_responses</code></td><td>Every key, silence and reply</td></tr>
+<tr><td><code>schedule</code></td><td>Key: date + technician + slot, so no double booking</td></tr>
+<tr><td colspan="2"><b>PostgreSQL</b>, to add for real use</td></tr>
+<tr><td><code>call_jobs</code></td><td>booking_id, attempt, status, next_try_at</td></tr>
 <tr><td><code>webhook_events</code></td><td>event_id (unique), source, payload, processed_at</td></tr>
 <tr><td><code>outbox</code></td><td>target, payload, tries, next_try_at, sent_at</td></tr>
+<tr><td colspan="2"><b>MongoDB</b>, built in this project</td></tr>
+<tr><td><code>transcripts</code>, <code>extractions</code>, <code>decision_logs</code></td><td>One document per call. The shape can change with the prompt.</td></tr>
 </table></div>
 <div><h2>When something fails</h2><table>
 <tr><td>No answer</td><td>Try again after 30 minutes, then open a human case. The slot stays held.</td></tr>
@@ -53,6 +56,7 @@ svg text { font-family:"Segoe UI",Arial,sans-serif; font-size:12px; fill:#1c2430
 <tr><td>Worker stops mid-call</td><td>A new worker continues from the last checkpoint.</td></tr>
 <tr><td>Platform API is down</td><td>Decision waits in <code>outbox</code> and is sent later. Nothing is lost.</td></tr>
 <tr><td>Booking changed meanwhile</td><td>Platform returns 409 (old version). Read again and plan again.</td></tr>
+<tr><td>"Do not call me again"</td><td>Mark saved at once. No later run dials this number.</td></tr>
 <tr><td>Danger on a call</td><td>Alert goes out at once, not at the end of the calls.</td></tr>
 <tr><td>Nobody decides a case</td><td>Reminder at <code>due_at</code>. The slot is never given away automatically.</td></tr>
 </table></div></div></html>

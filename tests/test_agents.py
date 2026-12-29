@@ -11,7 +11,7 @@ from voice_agent.run import run_day, scripted_answer
 from voice_agent.store import CUSTOMERS, read_responses
 
 DONE = {"appliance_problem": "x", "landmark": "y", "preferred_day": "tomorrow", "preferred_slot": "booked_time",
-        "other_day": None, "is_dangerous": False}
+        "other_day": None, "plan_change": None, "is_dangerous": False}
 
 
 def call(outcome="confirmed", status="complete", **details):
@@ -121,7 +121,7 @@ def test_waiting_customer_who_declines_loses_the_slot():
 def test_later_reply_fills_gaps_and_keeps_old_facts():
     old = VisitDetails(appliance_problem="no cooling")
     assert old.missing() == ["landmark", "preferred_slot"]
-    new = ReplyFacts(appliance_problem=None, landmark="City Mall", preferred_slot="any", other_day=None,
+    new = ReplyFacts(appliance_problem=None, landmark="City Mall", preferred_slot="any", other_day=None, plan_change=None,
                      is_dangerous=False, customer_question=None)
     merged = merge(old, new)
     assert merged.appliance_problem == "no cooling" and merged.missing() == []
@@ -152,7 +152,7 @@ def test_a_time_needs_a_time_word(text, has_time):
     ("Near Central Library.", "14-16", None, None),
     ("kal shaam ko", "16-18", None, "16-18")])
 def test_time_must_fit_the_words(reply, slot, other_day, expected):
-    facts = ReplyFacts(appliance_problem=None, landmark=None, preferred_slot=slot, other_day=other_day, is_dangerous=False,
+    facts = ReplyFacts(appliance_problem=None, landmark=None, preferred_slot=slot, other_day=other_day, plan_change=None, is_dangerous=False,
                        customer_question=None)
     assert check_time(reply, facts).preferred_slot == expected
 
