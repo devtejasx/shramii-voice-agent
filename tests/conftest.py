@@ -2,6 +2,7 @@
 import os
 
 os.environ["USE_DATABASES"] = "0"      # before voice_agent is imported
+os.environ["LANGSMITH_TRACING"] = "false"
 
 import pytest  # noqa: E402
 
