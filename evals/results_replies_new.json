@@ -1,0 +1,188 @@
+{
+  "summary": {
+    "landmark": "8/8",
+    "day": "8/8",
+    "time": "8/8",
+    "danger": "8/8",
+    "problem": "7/8",
+    "question": "8/8"
+  },
+  "cases": [
+    {
+      "input": "AC se ajeeb smell aati hai. Mall Road police chowki ke paas. Time wahi rakhiye. Kya aap card lete hain?",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": false,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": null,
+        "landmark": "next to Mall Road police checkpost",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "booked_time",
+        "other_day": null,
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": "Do you bring a card?"
+      },
+      "seconds": 28.8
+    },
+    {
+      "input": "Behind the Jain temple.",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": null,
+        "landmark": "behind the Jain temple",
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 14.6
+    },
+    {
+      "input": "मशीन कपड़े नहीं निचोड़ रही है। घर बिग बाज़ार के पीछे है। वारंटी कितने दिन की मिलती है?",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "washing machine not agitating clothes",
+        "landmark": "behind Big Bazaar",
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": "How long does the warranty last?"
+      },
+      "seconds": 22.1
+    },
+    {
+      "input": "There is sound but the screen is black. We are above Sharma Medical. The booked time is good. Do you use original parts?",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "TV makes sound but screen is black",
+        "landmark": "above Sharma Medical",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "14-16",
+        "other_day": null,
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": "Do you use original parts?"
+      },
+      "seconds": 20.0
+    },
+    {
+      "input": "Paani garam nahi ho raha, Ganga Hospital ke saamne, shaam ko 4 baje aa jao",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "water is not heating",
+        "landmark": "next to Ganga Hospital",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "16-18",
+        "other_day": null,
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 15.6
+    },
+    {
+      "input": "Hamara ghar Tagore Garden metro ke paas hai",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": null,
+        "landmark": "next to Tagore Garden metro",
+        "preferred_day": null,
+        "preferred_slot": null,
+        "other_day": null,
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 14.3
+    },
+    {
+      "input": "Water stays at the bottom. Next to City Bank. Wednesday evening works better for me.",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "water stays at the bottom of the dishwasher",
+        "landmark": "next to City Bank",
+        "preferred_day": "another_day",
+        "preferred_slot": "16-18",
+        "other_day": "wednesday evening",
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 24.1
+    },
+    {
+      "input": "प्यूरीफायर से पानी बहुत धीरे आता है, शिव मंदिर के पास, कल दोपहर 3 बजे ठीक है",
+      "ok": {
+        "landmark": true,
+        "day": true,
+        "time": true,
+        "danger": true,
+        "problem": true,
+        "question": true
+      },
+      "got": {
+        "appliance_problem": "water from the purifier flows very slowly",
+        "landmark": "near Shiv Temple",
+        "preferred_day": "tomorrow",
+        "preferred_slot": "14-16",
+        "other_day": null,
+        "plan_change": null,
+        "is_dangerous": false,
+        "customer_question": null
+      },
+      "seconds": 23.1
+    }
+  ]
+}

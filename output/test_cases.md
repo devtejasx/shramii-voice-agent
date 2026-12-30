@@ -60,12 +60,13 @@ Slot: free for the waiting list. Sent to a human: callback: Will not be home tom
 - **agent:** Thank you, your visit is confirmed.
 - **agent:** Please tell me what is wrong with the appliance, a landmark near your home, and what time suits you.
 - **customer:** Come sometime after lunch, maybe
+- **agent:** I do not have that information. A person from our team will call you back with the answer.
 - **agent:** I want to be sure about the time. Please tell me what is wrong with the appliance, a landmark near your home, and which of these times you want: 9 to 11, 11 to 1, 2 to 4 or 4 to 6.
 - **customer:** 2 to 4 pm is fine. The fridge is not cooling and we live opposite City Mall.
 - **agent:** Thank you, I have noted everything. We will send you a message with the final time.
 
 Decision: **KEEP**. Confirmed the visit, and 14-16 suits them.
-Slot: held as T1|14-16. Sent to a human: no.
+Slot: held as T1|14-16. Sent to a human: callback: FAQ has no answer to: Come sometime after lunch, maybe.
 
 ```json
 {"appliance_problem": "refrigerator is not cooling", "landmark": "opposite City Mall", "preferred_day": "tomorrow", "preferred_slot": "14-16", "other_day": null, "plan_change": null, "is_dangerous": false}
@@ -117,7 +118,7 @@ Decision: **KEEP**. Confirmed the visit, and the booked time suits them.
 Slot: held as T3|11-13. Sent to a human: callback: FAQ has no answer to: How much will the repair cost?.
 
 ```json
-{"appliance_problem": "water tastes bad", "landmark": "near Apollo Pharmacy", "preferred_day": "tomorrow", "preferred_slot": "booked_time", "other_day": null, "plan_change": null, "is_dangerous": false}
+{"appliance_problem": "bad taste in water", "landmark": "near Apollo Pharmacy", "preferred_day": "tomorrow", "preferred_slot": "booked_time", "other_day": null, "plan_change": null, "is_dangerous": false}
 ```
 
 ## Case 8: Says "Do not call me again"
@@ -133,5 +134,5 @@ Decision: **HUMAN**. Asked us not to call again, so the agent will not phone. De
 Slot: held as T1|11-13. Sent to a human: unclear: Asked us not to call again, so the agent will not phone. Decide on the visit and tell them by message.
 
 ```json
-{"appliance_problem": "air conditioner", "landmark": null, "preferred_day": null, "preferred_slot": null, "other_day": null, "plan_change": "stop_calls", "is_dangerous": false}
+{"appliance_problem": null, "landmark": null, "preferred_day": null, "preferred_slot": null, "other_day": null, "plan_change": "stop_calls", "is_dangerous": false}
 ```

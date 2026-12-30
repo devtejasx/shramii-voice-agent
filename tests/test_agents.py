@@ -191,3 +191,11 @@ def test_an_answer_must_use_the_words_of_the_passage():
     assert rag.uses_the_words_of("We are closed on Sunday.", hours)
     assert not rag.uses_the_words_of("No.", hours)
     assert not rag.uses_the_words_of("No, we do not buy old refrigerators.", "Which appliances do you repair? We repair refrigerators and TVs.")
+
+
+def test_another_day_is_not_a_cancelled_visit(monkeypatch):
+    empty = dict(appliance_problem="noise", landmark="near a temple", preferred_slot=None, other_day=None, is_dangerous=False, customer_question=None)
+    monkeypatch.setattr(detail, "ask_model", lambda *rest: ReplyFacts(plan_change="cancel", **empty))
+    fridge = CUSTOMERS["B01"]
+    assert detail.extract("Somvaar ko aana, kal hum shaadi mein ja rahe hain", fridge, "09-11", []).plan_change == "not_home"
+    assert detail.extract("Mujhe visit nahi chahiye", fridge, "09-11", []).plan_change == "cancel"

@@ -1,0 +1,122 @@
+{
+  "summary": {
+    "answered": "5/5",
+    "refused": "3/3"
+  },
+  "cases": [
+    {
+      "input": "Are you open on Sundays?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "Are you open on Sundays?",
+        "answered": true,
+        "answer": "We are closed on Sunday.",
+        "sources": [
+          "faq-1"
+        ]
+      },
+      "seconds": 13.4
+    },
+    {
+      "input": "Kya aap UPI lete ho?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "Kya aap UPI lete ho?",
+        "answered": true,
+        "answer": "काम पूरा होने के बाद आप UPI, कार्ड या नकद से पैसे दे सकते हैं।",
+        "sources": [
+          "faq-4"
+        ]
+      },
+      "seconds": 12.0
+    },
+    {
+      "input": "वारंटी कितने दिन की मिलती है?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "How many days does the warranty last?",
+        "answered": true,
+        "answer": "मरम्मत पर 30 दिन की और नए पुर्ज़ों पर 90 दिन की वारंटी है।",
+        "sources": [
+          "faq-3"
+        ]
+      },
+      "seconds": 19.0
+    },
+    {
+      "input": "Do I have to pay before the technician comes?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "Do I have to pay before the technician comes?",
+        "answered": true,
+        "answer": "No. You can pay by UPI, card or cash after the work is finished. We never ask for payment before the visit.",
+        "sources": [
+          "faq-4"
+        ]
+      },
+      "seconds": 14.4
+    },
+    {
+      "input": "How much is an AC service?",
+      "ok": {
+        "answered": true
+      },
+      "got": {
+        "question": "How much is an AC service?",
+        "answered": true,
+        "answer": "₹599. Per split or window unit.",
+        "sources": [
+          "price-2"
+        ]
+      },
+      "seconds": 12.4
+    },
+    {
+      "input": "Do you repair mobile phones?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "Do you repair mobile phones?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 11.9
+    },
+    {
+      "input": "Kya aap purana fridge kharidte ho?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "Kya aap purana fridge kharidte ho?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 12.8
+    },
+    {
+      "input": "What is the name of the technician?",
+      "ok": {
+        "refused": true
+      },
+      "got": {
+        "question": "What is the name of the technician?",
+        "answered": false,
+        "answer": null,
+        "sources": []
+      },
+      "seconds": 13.0
+    }
+  ]
+}

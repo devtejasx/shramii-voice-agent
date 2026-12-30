@@ -111,8 +111,8 @@ def extract(reply: str, customer: dict, slot: str, asked_for: list[str]) -> Repl
         facts.is_dangerous = True
     if STOP.search(reply):
         facts.plan_change = "stop_calls"
-    elif NOT_HOME.search(reply):
-        facts.plan_change = "not_home"
+    elif NOT_HOME.search(reply) or (facts.plan_change == "cancel" and OTHER_DAY.search(reply)):
+        facts.plan_change = "not_home"      # "come on Monday, tomorrow we are at a wedding" is a new day and not a cancelled visit
     if facts.appliance_problem and only_names_the_appliance(facts.appliance_problem, customer["appliance"]):
         facts.appliance_problem = None
     if not facts.customer_question:

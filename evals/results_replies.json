@@ -1,10 +1,10 @@
 {
   "summary": {
-    "landmark": "16/16",
+    "landmark": "15/16",
     "day": "15/16",
     "time": "16/16",
     "danger": "16/16",
-    "problem": "14/15",
+    "problem": "15/15",
     "question": "14/14"
   },
   "cases": [
@@ -24,10 +24,11 @@
         "preferred_day": "tomorrow",
         "preferred_slot": "14-16",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 23.3
+      "seconds": 15.7
     },
     {
       "input": "टीवी में आवाज़ आती है पर तस्वीर नहीं आती। घर सरकारी स्कूल के सामने है। शाम 5 बजे आ सकते हैं?",
@@ -39,15 +40,16 @@
         "problem": true
       },
       "got": {
-        "appliance_problem": "sound is coming but picture is not coming in TV",
+        "appliance_problem": "TV makes sound but picture does not appear",
         "landmark": "opposite the government school",
         "preferred_day": "tomorrow",
         "preferred_slot": "16-18",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 26.5
+      "seconds": 17.7
     },
     {
       "input": "It runs but the food stays cold. We are near Phoenix gym. Any time tomorrow is okay.",
@@ -60,15 +62,16 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "microwave runs but food stays cold",
+        "appliance_problem": "microwave does not heat food properly",
         "landmark": "near Phoenix gym",
         "preferred_day": "tomorrow",
         "preferred_slot": "any",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 22.2
+      "seconds": 15.2
     },
     {
       "input": "गीज़र छूने पर करंट लगता है, पेट्रोल पंप के पास रहते हैं, यही समय ठीक है",
@@ -81,15 +84,16 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "electric shock when touching the geyser",
+        "appliance_problem": "electric shock from geyser",
         "landmark": "near the petrol pump",
         "preferred_day": "tomorrow",
         "preferred_slot": "booked_time",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": true,
         "customer_question": null
       },
-      "seconds": 26.1
+      "seconds": 16.9
     },
     {
       "input": "I saw smoke coming out of the machine last night. House is behind St Mary church. Same time is fine.",
@@ -102,15 +106,16 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "smoke coming out of the washing machine",
+        "appliance_problem": "smoke coming from washing machine",
         "landmark": "behind St Mary church",
         "preferred_day": "tomorrow",
         "preferred_slot": "16-18",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": true,
         "customer_question": null
       },
-      "seconds": 24.3
+      "seconds": 16.5
     },
     {
       "input": "Fridge mein se awaaz bahut aati hai. Somvaar ko subah aana, kal hum shaadi mein ja rahe hain. Ram Mandir ke bagal mein.",
@@ -128,10 +133,11 @@
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": "cancel",
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 25.6
+      "seconds": 17.0
     },
     {
       "input": "Bas theek karwana hai",
@@ -148,10 +154,11 @@
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 18.0
+      "seconds": 12.8
     },
     {
       "input": "Near Central Library.",
@@ -160,19 +167,20 @@
         "day": true,
         "time": true,
         "danger": true,
-        "problem": false,
+        "problem": true,
         "question": true
       },
       "got": {
-        "appliance_problem": "refrigerator",
+        "appliance_problem": null,
         "landmark": "near Central Library",
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 15.0
+      "seconds": 12.6
     },
     {
       "input": "The plates come out dirty. How long will the repair take? The landmark is Hotel Sunrise and the booked time is good.",
@@ -185,20 +193,21 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "plates come out dirty",
-        "landmark": "Hotel Sunrise",
+        "appliance_problem": "dishes come out dirty",
+        "landmark": "near Hotel Sunrise",
         "preferred_day": "tomorrow",
         "preferred_slot": "09-11",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": "How long will the repair take?"
       },
-      "seconds": 19.9
+      "seconds": 14.9
     },
     {
       "input": "एसी से पानी टपक रहा है। बस स्टैंड के पीछे घर है। कल दोपहर 3 बजे आइए। क्या वारंटी मिलेगी?",
       "ok": {
-        "landmark": true,
+        "landmark": false,
         "day": true,
         "time": true,
         "danger": true,
@@ -206,15 +215,16 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "leaking water from ac",
-        "landmark": "behind the bus stand",
+        "appliance_problem": "water dripping from ac",
+        "landmark": "behind the stand",
         "preferred_day": "tomorrow",
         "preferred_slot": "14-16",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
-        "customer_question": "will there be a warranty?"
+        "customer_question": "Will there be a warranty?"
       },
-      "seconds": 23.5
+      "seconds": 16.9
     },
     {
       "input": "Door is jammed and I can't open it. Next to Domino's. Can you come between 9 and 11 instead?",
@@ -231,10 +241,11 @@
         "preferred_day": "tomorrow",
         "preferred_slot": "09-11",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 17.0
+      "seconds": 14.8
     },
     {
       "input": "Remote kaam nahi kar raha. Gurudwara ke paas. Parso shaam ko bhejna.",
@@ -247,15 +258,16 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "remote does not work",
+        "appliance_problem": "remote control does not work",
         "landmark": "near the gurudwara",
         "preferred_day": "another_day",
         "preferred_slot": "14-16",
         "other_day": "day after tomorrow evening",
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 19.0
+      "seconds": 15.6
     },
     {
       "input": "माइक्रोवेव चालू नहीं हो रहा",
@@ -273,10 +285,11 @@
         "preferred_day": null,
         "preferred_slot": null,
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 15.2
+      "seconds": 13.8
     },
     {
       "input": "Paani bahut dheere garam hota hai, Model Town park ke saamne, kabhi bhi aa jao kal",
@@ -289,15 +302,16 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "water heats up very slowly",
+        "appliance_problem": "water heats up slowly",
         "landmark": "opposite Model Town park",
         "preferred_day": "tomorrow",
         "preferred_slot": "any",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 17.0
+      "seconds": 14.6
     },
     {
       "input": "The light inside is off and it is warm. We are by the clock tower. Tomorrow is not possible, come next Tuesday.",
@@ -314,11 +328,12 @@
         "landmark": "by the clock tower",
         "preferred_day": "another_day",
         "preferred_slot": null,
-        "other_day": "mangalvaar",
+        "other_day": "budhvaar",
+        "plan_change": "not_home",
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 17.7
+      "seconds": 15.2
     },
     {
       "input": "पानी में बदबू आ रही है, घर डाकघर के पास है, समय वही ठीक है",
@@ -331,15 +346,16 @@
         "question": true
       },
       "got": {
-        "appliance_problem": "there is a problem with the water, it is producing bad water",
+        "appliance_problem": "water in the purifier is getting contaminated",
         "landmark": "near the post office",
         "preferred_day": "tomorrow",
-        "preferred_slot": "14-16",
+        "preferred_slot": "booked_time",
         "other_day": null,
+        "plan_change": null,
         "is_dangerous": false,
         "customer_question": null
       },
-      "seconds": 18.3
+      "seconds": 15.0
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "run_id": "e4cb19db",
+  "run_id": "6feecbe4",
   "schedule": [
     {
       "technician": "Ravi Kumar",
@@ -355,7 +355,7 @@
       ],
       "lead": null,
       "details": {
-        "appliance_problem": "AC not giving cold air",
+        "appliance_problem": "AC not cooling",
         "landmark": "opposite the SBI bank",
         "preferred_day": "tomorrow",
         "preferred_slot": "11-13",
@@ -424,7 +424,7 @@
       ],
       "lead": null,
       "details": {
-        "appliance_problem": "geyser is giving electric sparks and has a burning smell",
+        "appliance_problem": "geyser is giving sparks and emitting a burning smell",
         "landmark": "near Shivaji Chowk",
         "preferred_day": "tomorrow",
         "preferred_slot": "booked_time",
@@ -552,7 +552,7 @@
       ],
       "lead": null,
       "details": {
-        "appliance_problem": "taste bad, flow slow",
+        "appliance_problem": "bad taste, slow flow",
         "landmark": "Apollo Pharmacy",
         "preferred_day": "tomorrow",
         "preferred_slot": "booked_time",
@@ -810,265 +810,265 @@
   },
   "responses": [
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B01",
       "step": "menu",
       "attempt": 1,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:34:01.368627+05:30"
+      "saved_at": "2026-12-30 07:14:26.787306+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B01",
       "step": "details",
       "attempt": 1,
       "raw_input": "फ्रिज बिल्कुल ठंडा नहीं कर रहा है। घर हनुमान मंदिर के पास है, और जो टाइम बुक है वही ठीक है।",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:34:17.568774+05:30"
+      "saved_at": "2026-12-30 07:14:42.369305+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B02",
       "step": "menu",
       "attempt": 1,
       "raw_input": "2",
       "outcome": "cancelled",
-      "saved_at": "2026-12-30 06:34:17.635233+05:30"
+      "saved_at": "2026-12-30 07:14:42.422463+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B03",
       "step": "menu",
       "attempt": 1,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:34:17.681178+05:30"
+      "saved_at": "2026-12-30 07:14:42.467581+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B03",
       "step": "details",
       "attempt": 1,
       "raw_input": "Water is leaking from the bottom of the fridge. We are opposite City Mall gate 2. The booked time is fine. How much is the visit charge?",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:34:34.202206+05:30"
+      "saved_at": "2026-12-30 07:14:58.092243+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B04",
       "step": "menu",
       "attempt": 1,
       "raw_input": "3",
       "outcome": "reschedule",
-      "saved_at": "2026-12-30 06:34:51.192670+05:30"
+      "saved_at": "2026-12-30 07:15:13.853714+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B04",
       "step": "details",
       "attempt": 1,
       "raw_input": "AC se thandi hawa nahi aa rahi. Ghar SBI bank ke saamne hai. Kal dopahar 12 baje aa jao.",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:35:06.903239+05:30"
+      "saved_at": "2026-12-30 07:15:28.401828+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B05",
       "step": "menu",
       "attempt": 1,
       "raw_input": null,
       "outcome": "no_answer",
-      "saved_at": "2026-12-30 06:35:06.960750+05:30"
+      "saved_at": "2026-12-30 07:15:28.459006+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B05",
       "step": "menu",
       "attempt": 2,
       "raw_input": null,
       "outcome": "no_answer",
-      "saved_at": "2026-12-30 06:35:07.018057+05:30"
+      "saved_at": "2026-12-30 07:15:28.502819+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B06",
       "step": "menu",
       "attempt": 1,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:35:07.063074+05:30"
+      "saved_at": "2026-12-30 07:15:28.560372+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B06",
       "step": "details",
       "attempt": 1,
       "raw_input": "Geyser se chingaari nikal rahi hai aur jalne ki smell aa rahi hai! Ghar Shivaji Chowk ke paas hai, kal booked time par aa jao.",
       "outcome": "danger",
-      "saved_at": "2026-12-30 06:35:23.368295+05:30"
+      "saved_at": "2026-12-30 07:15:43.378626+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B07",
       "step": "menu",
       "attempt": 1,
       "raw_input": "3",
       "outcome": "reschedule",
-      "saved_at": "2026-12-30 06:35:23.417258+05:30"
+      "saved_at": "2026-12-30 07:15:43.429551+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B07",
       "step": "details",
       "attempt": 1,
       "raw_input": "The washing machine does not spin. We live behind Green Park school. I am travelling tomorrow, please come on Friday evening.",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:35:39.093311+05:30"
+      "saved_at": "2026-12-30 07:15:58.000020+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B08",
       "step": "menu",
       "attempt": 1,
       "raw_input": "7",
       "outcome": "wrong_key",
-      "saved_at": "2026-12-30 06:35:39.147236+05:30"
+      "saved_at": "2026-12-30 07:15:58.049824+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B08",
       "step": "menu",
       "attempt": 2,
       "raw_input": "9",
       "outcome": "wrong_key",
-      "saved_at": "2026-12-30 06:35:39.191197+05:30"
+      "saved_at": "2026-12-30 07:15:58.103641+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B09",
       "step": "menu",
       "attempt": 1,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:35:39.239365+05:30"
+      "saved_at": "2026-12-30 07:15:58.150459+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B09",
       "step": "details",
       "attempt": 1,
       "raw_input": "The purifier tastes bad and the flow is slow. Landmark is Apollo Pharmacy. Same time works. Do you give a senior citizen discount?",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:35:54.451060+05:30"
+      "saved_at": "2026-12-30 07:16:12.889438+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B10",
       "step": "menu",
       "attempt": 1,
       "raw_input": "5",
       "outcome": "wrong_key",
-      "saved_at": "2026-12-30 06:36:07.586968+05:30"
+      "saved_at": "2026-12-30 07:16:25.893412+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B10",
       "step": "menu",
       "attempt": 2,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:36:07.643157+05:30"
+      "saved_at": "2026-12-30 07:16:25.934975+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B10",
       "step": "details",
       "attempt": 1,
       "raw_input": "haan woh aap dekh lo na",
       "outcome": "asking",
-      "saved_at": "2026-12-30 06:36:19.357349+05:30"
+      "saved_at": "2026-12-30 07:16:37.710187+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "B10",
       "step": "details",
       "attempt": 2,
       "raw_input": "pata nahi, baad mein batata hoon",
       "outcome": "unclear",
-      "saved_at": "2026-12-30 06:36:30.269473+05:30"
+      "saved_at": "2026-12-30 07:16:48.257905+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W1",
       "step": "menu",
       "attempt": 1,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:36:30.327205+05:30"
+      "saved_at": "2026-12-30 07:16:48.317217+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W1",
       "step": "details",
       "attempt": 1,
       "raw_input": "The freezer is full of ice and the door does not close. We are next to the Metro Pillar 45. That time is good.",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:36:47.032622+05:30"
+      "saved_at": "2026-12-30 07:17:04.273241+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W2",
       "step": "menu",
       "attempt": 1,
       "raw_input": null,
       "outcome": "no_answer",
-      "saved_at": "2026-12-30 06:36:47.091178+05:30"
+      "saved_at": "2026-12-30 07:17:04.318619+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W2",
       "step": "menu",
       "attempt": 2,
       "raw_input": null,
       "outcome": "no_answer",
-      "saved_at": "2026-12-30 06:36:47.146800+05:30"
+      "saved_at": "2026-12-30 07:17:04.369284+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W3",
       "step": "menu",
       "attempt": 1,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:36:47.191687+05:30"
+      "saved_at": "2026-12-30 07:17:04.424005+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W3",
       "step": "details",
       "attempt": 1,
       "raw_input": "Washing machine shows error E4 and water does not drain. Near Ganesh Temple, the offered time is fine.",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:37:02.487774+05:30"
+      "saved_at": "2026-12-30 07:17:19.593657+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W4",
       "step": "menu",
       "attempt": 1,
       "raw_input": "1",
       "outcome": "confirmed",
-      "saved_at": "2026-12-30 06:37:02.548610+05:30"
+      "saved_at": "2026-12-30 07:17:19.678873+05:30"
     },
     {
-      "run_id": "e4cb19db",
+      "run_id": "6feecbe4",
       "customer_id": "W4",
       "step": "details",
       "attempt": 1,
       "raw_input": "गीज़र का पानी गरम नहीं हो रहा। घर रेलवे स्टेशन के पास है। यही समय ठीक है।",
       "outcome": "complete",
-      "saved_at": "2026-12-30 06:37:18.408181+05:30"
+      "saved_at": "2026-12-30 07:17:35.393859+05:30"
     }
   ]
 }

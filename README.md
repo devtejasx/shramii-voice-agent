@@ -106,17 +106,22 @@ I wrote the expected answers by hand and ran the real model (`qwen2.5:7b`) on th
 | Check | Result |
 |---|---|
 | The 8 test cases from the assignment | [8 of 8](output/test_cases.md) |
-| 8 new Hindi, Hinglish and English replies, not used while improving the prompt | problem 8/8, landmark 8/8, day 8/8, time 8/8, danger 8/8, question to us 6/7 |
-| 16 replies I used while improving the prompt (measured before I added `plan_change`) | problem 14/15, landmark 16/16, day 15/16, time 16/16, danger 16/16, question to us 14/14 |
-| 12 FAQ questions, 5 of them with no answer in the FAQ | 6 of 7 answered correctly, 5 of 5 passed to a human |
+| 8 new Hindi, Hinglish and English replies, with labels written before the run and nothing tuned on them (`replies_new`) | problem 7/8, landmark 8/8, day 8/8, time 8/8, danger 8/8, question to us 8/8 |
+| 24 replies I used while improving the agent (`replies`, `replies_fresh`) | problem 23/23, landmark 23/24, day 23/24, time 24/24, danger 24/24, question to us 21/21 |
+| 20 FAQ questions, 8 of them with no answer in the FAQ. I also used these while improving the agent | 12 of 12 answered from the right entry, 8 of 8 passed to a human |
 
 These sets are small, so they show that it works, not how it would do with thousands of customers. The mistakes I know about:
 
-- "Kya aap UPI lete ho?" was not noticed as a question, so the customer got no answer to it.
-- "Near Central Library." with no problem mentioned gave the problem "refrigerator", so the agent would not ask what is wrong.
-- "Can a technician come on Sunday?" was passed to a human, although the FAQ says we are closed on Sunday.
+- "AC se ajeeb smell aati hai" (a strange smell) was not noted as the problem, so the agent asks for it again.
+- "बस स्टैंड के पीछे" became "behind the stand" and lost the word "bus".
+- "Somvaar ko aana, kal hum shaadi mein ja rahe hain" was read without the day, so the agent asks for the day again.
 
-What the tests changed: the model sometimes filled in a time nobody said, and once read "Somvaar" (Monday) as tomorrow. Code now compares the time with the words in the reply, and the agent asks again if they do not fit.
+What the tests changed:
+
+- The model sometimes filled in a time nobody said. Code now compares the time with the words in the reply, and the agent asks again if they do not fit.
+- It missed questions in Hindi, and once took the name of the appliance for the problem. Code now checks both.
+- It read "come on Monday, tomorrow we are at a wedding" as a cancelled visit. A reply that names another day can no longer cancel the visit.
+- It answered "No" to questions that the FAQ does not cover. An answer must now use the words of the FAQ entry.
 
 ## Limits
 
