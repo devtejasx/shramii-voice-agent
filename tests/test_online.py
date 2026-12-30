@@ -39,6 +39,38 @@ def test_reads_own_words(reply, problem, landmark, slot):
     assert (facts.appliance_problem, facts.landmark, facts.preferred_slot) == (problem, landmark, slot)
 
 
+@pytest.mark.parametrize("reply, landmark", [
+    ("City Mall", "City Mall"), ("It is PES University", "PES University"), ("हनुमान मंदिर है", "hanuman temple"), ("लैंडमार्क सिटी मॉल", "city mall"),
+    ("I live in Jayanagar", "Jayanagar"), ("nearby City Mall", "near City Mall"), ("city mall is near my home", "near city mall"), ("Lalbagh main gate", "Lalbagh main gate"),
+    ("मेरे घर के पास गणेश मंदिर है", "near ganesh temple"), ("near 5th cross bus stop", "near 5th cross bus stop"), ("Banashankari temple 5 pm", "Banashankari temple"),
+    ("I don't know", None), ("sorry what", None), ("haan ji", None), ("there is no landmark near my house", None), ("कोई लैंडमार्क नहीं है", None), ("please come at 11 am", None),
+])
+def test_takes_a_landmark_without_the_word_near(reply, landmark):
+    """We asked only for what was missing. The answer must also not replace the problem that we know already."""
+    facts = reader.read_reply(reply, FRIDGE, "09-11", ["landmark", "preferred_slot"])
+    assert (facts.landmark, facts.appliance_problem) == (landmark, None)
+
+
+@pytest.mark.parametrize("reply, problem, landmark, slot", [
+    ("fridge is not cooling City Mall 10 am", "fridge is not cooling", "City Mall", "09-11"),
+    ("the light inside is not working landmark is Town Hall time 11 am", "the light inside is not working", "Town Hall", "11-13"),
+    ("फ्रिज ठंडा नहीं कर रहा लैंडमार्क हनुमान मंदिर है सुबह 10 बजे आना", "refrigerator is not cooling", "hanuman temple", "09-11"),
+    ("It stopped working after I came home from school", "It stopped working after I came home from school", None, None),
+])
+def test_finds_the_landmark_between_other_words(reply, problem, landmark, slot):
+    facts = reader.read_reply(reply, FRIDGE, "09-11", ["appliance_problem", "landmark", "preferred_slot"])
+    assert (facts.appliance_problem, facts.landmark, facts.preferred_slot) == (problem, landmark, slot)
+
+
+def test_the_call_ends_well_when_the_landmark_comes_second(client):
+    call = client.post("/api/start", json={"customers": ["B09"]}).json()
+    said, now = ["1", "the purifier is leaking, same time", "City Mall"], None
+    for i, reply in enumerate(said):
+        now = client.post("/api/reply", json={"run_id": call["run_id"], "reply": reply, "customers": ["B09"], "earlier": said[:i]}).json()
+    assert now["calls"]["B09"]["details"]["landmark"] == "City Mall" and "leak" in now["calls"]["B09"]["details"]["appliance_problem"]
+    assert now["decisions"]["B09"]["decision"] == "KEEP"
+
+
 def test_hears_a_question_in_speech_without_punctuation():
     facts = reader.read_reply("फ्रिज से पानी टपक रहा है घर शिव मंदिर के पास है शाम पाँच बजे आइए और विज़िट का चार्ज कितना है", FRIDGE, "09-11", [])
     assert facts.preferred_slot == "16-18" and "₹299" in reader.answer_question(facts.customer_question, "hi")["answer"]

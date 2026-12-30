@@ -27,7 +27,7 @@ FAULTS = [
     (r"(paani|pani|पानी) ((?!na|नहीं|kam|कम)\S+ ){0,2}(gir|nikal|beh|bah|गिर|निकल|बह)(?!ut|ुत)\S* (?!na|नहीं)", "leaks water"),
     (r"(paani|pani|पानी) (bahut |बहुत )?(kam|कम)\b", "has a low water flow"), (r"bara?f|बर्फ", "has too much ice"),
     (r"band ho ja|बंद हो जा", "turns off by itself"), (r"chalu na|start na|on na|चालू नहीं|शुरू नहीं|band (hai|pad)|बंद (है|पड़)", "does not start"),
-    (r"awaa?z|shor |आवाज़ (कर|आ रही|बहुत)|बहुत आवाज़|शोर", "makes a noise"), (r"tasveer|picture na|तस्वीर नहीं", "has no picture"),
+    (r"awaa?z na|आवाज़ नहीं", "has no sound"), (r"awaa?z|shor |आवाज़ (कर|आ रही|बहुत)|बहुत आवाज़|शोर", "makes a noise"), (r"tasveer|picture na|तस्वीर नहीं", "has no picture"),
     (r"ghoom na|घूम नहीं", "does not spin"), (r"hilt[ai]|hil rah|हिलत|हिल रह", "shakes a lot"), (r"badbu|बदबू", "has a bad smell"),
     (r"kaam na|chal na|nahi chal|चल नहीं|नहीं चल|काम नहीं|kharab|ख़राब|खराब", "does not work"),
 ]
@@ -48,13 +48,33 @@ AWAY = r"travell?ing|out of (town|station)|bahar (ja|hu|hoon)|बाहर (ज�
 CANCEL = r"\bcancel\b|(do not|don'?t) need|zaroorat na|नहीं चाहिए|ज़रूरत नहीं|जरूरत नहीं|रद्द"
 
 # ---- where ----
-SIDES = [(r"saamne|samne|सामने", "opposite"), (r"peeche|piche|पीछे", "behind"), (r"bagal|बगल", "next to"), (r"upar|ऊपर", "above"), (r"neeche|नीचे", "below"), (r".", "near")]
-PLACE_HINDI = re.compile(r"((?:\S+\s+){1,4})(?:ke|k|के)\s+(paas|pass|nazdeek|saamne|samne|peeche|piche|bagal|upar|neeche|पास|नज़दीक|नजदीक|सामने|पीछे|बगल|ऊपर|नीचे)( mein| me| में)?", re.I)
-PLACE_ENGLISH = re.compile(r"\b(near|opposite|behind|next to|beside|in front of|close to|above|below|across from|by the|landmark (?:is|hai)|landmark)\s+(?!\d)(.+?)"
-                           r"(?=\s*[.,!?।]|\s+(?:and|but|so|please|same|that|you|come|tomorrow|at|i|it|the booked|booked|aur)\b|$)", re.I)
+SIDES = [(r"saamne|samne|सामने|opposite", "opposite"), (r"peeche|piche|पीछे|behind", "behind"), (r"bagal|बगल|next to", "next to"), (r"upar|ऊपर", "above"), (r"neeche|नीचे", "below"), (r".", "near")]
+SIDE_HINDI = "(paas|pass|nazdeek|near|saamne|samne|opposite|peeche|piche|behind|bagal|upar|neeche|पास|नज़दीक|नजदीक|सामने|पीछे|बगल|ऊपर|नीचे)"
+PLACE_HINDI = re.compile(rf"((?:\S+\s+){{1,4}})(?:ke|k|के)\s+{SIDE_HINDI}( mein| me| में)?", re.I)
+# The words after the landmark. Speech has no full stops, so these words show where the name ends.
+END = (r"(?=\s*[.,!?।]|\s+(?:and|but|so|please|same|that|you|come|tomorrow|at|i|it|my|the booked|booked|aur|hai|h|subah|shaam|sham|dopahar|kal|time|morning|evening|noon|any ?time|"
+       r"\d+ ?(?:am|pm|a\.m|p\.m|baje|o'?clock)|और|है|सुबह|शाम|दोपहर|कल|समय|टाइम|\S+ बजे)(?!\S)|$)")
+HOME = r"(?:my |our |the |mere |hamare |मेरे |हमारे )?(?:home|house|place|ghar|घर)"
+PLACE_AFTER_HOME = re.compile(rf"\b(near|nearby|close to|opposite|behind|next to) {HOME} (?:is|there is|we have) (?:a |an |the )?(.+?){END}|(?<!\S){HOME} (?:ke|के) {SIDE_HINDI}(?: mein| me| में)? (.+?){END}", re.I)
+PLACE_BEFORE_HOME = re.compile(rf"((?:[^\s.,!?।]+ ){{1,5}})(?:is )?(?:near|nearby|near to|close to|opposite|behind|next to) {HOME}(?!\S*\s+is\b)", re.I)
+PLACE_ENGLISH = re.compile(rf"(?<!\S)(near ?by to|near ?by|near to|near|opposite to|opposite|behind|next to|beside|adjacent to|in front of|close to|above|below|across from|by the|"
+                           rf"(?:(?:my|the|mera|मेरा) )?(?:landmark|लैंडमार्क)(?: name)?(?: near {HOME})?(?: (?:is|would be|will be|hai|है))?)[ :]+(?!\d+(?!\S*(?:st|nd|rd|th)\b))(.+?){END}", re.I)
+# A name without "near": "City Mall", "PES University". The last word shows that it is a place.
+PLACE_NOUN = (r"(?:temple|mandir|mosque|masjid|church|gurud?wara|mall|park|garden|school|college|university|hospital|clinic|bank|atm|station|(?:bus|auto|taxi) (?:stand|stop)|metro|market|bazaa?r|chowk|circle|"
+              r"petrol (?:pump|bunk)|post office|hotel|theatre|theater|cinema|stadium|library|bakery|medical|pharmacy|supermarket|apartments?|flyover|lake|statue|museum|airport|"
+              r"मंदिर|मस्जिद|चर्च|गुरुद्वारा|मॉल|पार्क|स्कूल|कॉलेज|यूनिवर्सिटी|विश्वविद्यालय|अस्पताल|हॉस्पिटल|बैंक|स्टेशन|बस स्टैंड|बस स्टॉप|मेट्रो|बाज़ार|बाजार|मार्केट|चौक|सर्कल|पेट्रोल पंप|डाकघर|होटल|स्टेडियम|अपार्टमेंट|झील)")
+PLACE_NAME = re.compile(rf"((?:[^\s.,!?।]+ ){{0,3}}?{PLACE_NOUN}(?: {PLACE_NOUN})*)(?![^\s.,!?।])", re.I)
+NOT_IN_A_NAME = set("""good fine great perfect sorry what pardon repeat again hello wait know understand any thing something a an the is are was be it its this that there my our your his her we i you he she they am in on at to of for from with by near and or but so not no come visit send please yes ok okay
+    very too making make makes does do doing did has have had working work cool cooling cold heat heating hot leaking leak leaks noise water start starting starts turn turns broken problem issue time same booked anytime tomorrow
+    am pm morning evening afternoon noon baje subah shaam sham dopahar kal ke ka ki ko se me mein par pe hai h hain ho hoon aur raha rahi rahe nahi na mat ghar home house live living landmark mera mere meri hamara hum ek jo wahi yahi theek thik
+    aana aao aaiye aa jao thanda garam paani pani awaaz awaz chal band fridge refrigerator ac tv geyser microwave dishwasher purifier machine
+    है हैं हूँ हूं हो और का की के को से में पर मेरा मेरे मेरी हमारा घर हम मैं रहा रही रहे नहीं न ना लैंडमार्क एक वही यही ठीक समय टाइम बजे सुबह शाम दोपहर कल आना आइए आओ जाना जी हाँ हां फ्रिज एसी टीवी गीज़र मशीन पानी ठंडा गरम आवाज़ चल बंद""".split())
+NO_LANDMARK_HERE = re.compile(rf"(there is |there'?s |i have )?(no|not any|koi|कोई) (landmark|लैंडमार्क)( near {HOME})?( nahin?| नहीं)?( hai| है)?", re.I)
+NO_LANDMARK = re.compile(r"\b(don'?t|do not|not|no|none|nothing|nahi|nahin|nai|koi|pata)\b|नहीं|कोई|पता", re.I)
 BEFORE_PLACE = set("ghar home house hum ham main mera mere hamara hai hain h aur and makaan raha rahi rahe hota aata ata landmark is ji घर हम मैं मेरा मेरे हमारा है हैं और मकान रहा रही रहे लैंडमार्क जी".split())
 PLACE_WORDS = {"मंदिर": "temple", "मस्जिद": "mosque", "स्कूल": "school", "सरकारी": "government", "बैंक": "bank", "अस्पताल": "hospital", "पार्क": "park", "बस": "bus",
-               "स्टैंड": "stand", "स्टेशन": "station", "रेलवे": "railway", "पेट्रोल": "petrol", "पंप": "pump", "डाकघर": "post office", "थाने": "police station",
+               "स्टैंड": "stand", "स्टॉप": "stop", "स्टेशन": "station", "यूनिवर्सिटी": "university", "हॉस्पिटल": "hospital", "मार्केट": "market", "मेट्रो": "metro", "सिटी": "city",
+               "सर्कल": "circle", "चर्च": "church", "अपार्टमेंट": "apartment", "स्टेडियम": "stadium", "रेलवे": "railway", "पेट्रोल": "petrol", "पंप": "pump", "डाकघर": "post office", "थाने": "police station",
                "बाज़ार": "market", "बाजार": "market", "चौक": "chowk", "मॉल": "mall", "कॉलेज": "college", "होटल": "hotel"}
 LETTERS = dict(zip("अआइईउऊएऐओऔकखगघचछजझटठडढणतथदधनपफबभमयरलवशषसह",
                    "a a i i u u e ai o au k kh g gh ch chh j jh t th d dh n t th d dh n p ph b bh m y r l v sh sh s h".split()))
@@ -102,8 +122,47 @@ def latin(word: str) -> str:
     return out
 
 
+def named(words: str) -> str:
+    """The end of the words, back to the first one that cannot be part of a name: "not cooling City Mall" -> "City Mall"."""
+    name = []
+    for word in reversed(words.split()):
+        if word.lower() in NOT_IN_A_NAME or re.fullmatch(r"(?!build|shopp|cross|park|hous)\w{3,}ing", word, re.I) or word[0].isdigit() and not re.match(r"\d+(st|nd|rd|th)$", word, re.I):
+            break
+        name.insert(0, word)
+    return " ".join(name)
+
+
+def spoken_name(name: str) -> str:
+    """The name without the small words around it, in English letters: "है हनुमान मंदिर है" -> "hanuman temple"."""
+    words = re.sub(r"[.,!?।]", " ", name).split()
+    while words and words[0].lower() in FILLER | BEFORE_PLACE | {"it's", "its", "that", "this", "the", "there", "near", "a", "an", "please", "ek", "bada", "badi", "को", "में", "एक", "बड़ा", "बड़ी"}:
+        words = words[1:]
+    while words and words[-1].lower() in FILLER | BEFORE_PLACE:
+        words = words[:-1]
+    return " ".join(latin(w) for w in words)
+
+
+def bare_place(text: str) -> str | None:
+    """We asked only for the landmark (and maybe the time), so a short answer is the landmark: "Jayanagar", "it is Gopalan Arcade"."""
+    text = re.sub(rf"{HOUR.pattern}|\b(am|pm|baje)\b|बजे", " , ", text, flags=re.I)
+    for piece in re.split(r"[.,!?।]|\band\b|\baur\b|और", text):
+        if any(p.search(piece) for p in (TIME, VAGUE, NOT_HOME, STOP, QUESTION, PERSON, NO_LANDMARK)) or ASKS.match(piece) or re.search(f"{AWAY}|{CANCEL}", piece, re.I) or first(DAYS, piece):
+            continue
+        place = re.sub(r"\b(live|stay|living|staying|located) (in|at|on)\b|\b(home|house|ghar) (is )?(in|at|on)\b", " ", piece, flags=re.I)
+        name = spoken_name(place)
+        words = named(place.strip()).split() or named(re.sub(r"\s+\S+\s*$", "", place)).split()
+        if len(name) >= 3 and len(name.split()) == len(spoken_name(" ".join(words)).split()) <= 5:       # nothing but a name
+            return name
+    return None
+
+
 def find_place(text: str) -> tuple[str | None, str]:
     """The landmark, and the text without it."""
+    text = NO_LANDMARK_HERE.sub(" . ", text)
+    if m := PLACE_AFTER_HOME.search(text):
+        return f"{first(SIDES, m[1] or m[3])} {spoken_name(m[2] or m[4])}", text.replace(m[0], " . ", 1)
+    if (m := PLACE_BEFORE_HOME.search(text)) and (name := PLACE_NAME.search(m[1])):
+        return f"near {spoken_name(named(name[1]) or name[1])}", text.replace(m[0], " . ", 1)
     if m := PLACE_HINDI.search(text):
         words = m[1].split()
         start = max([i + 1 for i, w in enumerate(words) if w.lower() in BEFORE_PLACE or w[-1] in ".,!?।"], default=0)
@@ -111,8 +170,18 @@ def find_place(text: str) -> tuple[str | None, str]:
             name = " ".join(words[start:])
             return f"{first(SIDES, m[2])} {' '.join(latin(w) for w in words[start:])}", text.replace(name, " . ", 1).replace(m[0][len(m[1]):], " ", 1)
     if m := PLACE_ENGLISH.search(text):
-        side = "near the" if m[1].lower() == "by the" else "" if "landmark" in m[1].lower() else m[1].lower()
-        return f"{side} {m[2]}".strip(), text.replace(m[0], " . ", 1)
+        said = m[1].lower()
+        side = "near the" if said == "by the" else "" if re.search("landmark|लैंडमार्क", said) else "near" if said.startswith("near") else said.removesuffix(" to") if said == "opposite to" else said
+        name = " ".join(latin(w) for w in m[2].split())
+        if name and not re.fullmatch(HOME, name, re.I):
+            return f"{side} {name}".strip(), text.replace(m[0], " . ", 1)
+    for m in PLACE_NAME.finditer(text):
+        name = named(m[1])
+        before = text[:m.end()].removesuffix(name)
+        piece = re.split(r"[.,!?।]", before)[-1] + name + re.split(r"[.,!?।]", text[m.end():])[0]
+        # "I came home from school" is not a landmark. One word alone counts only in a very short answer.
+        if name and not re.search(r"\b(to|from|se) $", before, re.I) and (len(name.split()) > 1 or len(spoken_name(piece).split()) == 1):
+            return spoken_name(name), f"{before} . {text[m.end():]}"
     return None, text
 
 
@@ -141,9 +210,11 @@ def name_of(appliance: str, text: str) -> str:
     return (appliance if appliance in said or not said else said[0]).replace("_", " ").replace("ac", "AC")
 
 
-def find_problem(text: str, appliance: str) -> str | None:
+def find_problem(text: str, appliance: str, asked: bool = True) -> str | None:
     if fault := first(FAULTS, text):
         return f"{appliance} {fault}"
+    if not asked:           # we know the problem already, so other words must not replace it
+        return None
     for piece in re.split(r"(?<=[.,!?।])|\band\b|\baur\b|और", text):
         if PERSON.search(piece) or ASKS.match(piece):
             continue
@@ -161,7 +232,10 @@ def read_reply(reply: str, customer: dict, slot: str, asked_for: list[str]) -> R
     text = " ".join(reply.split())
     landmark, rest = find_place(text)
     day = first(DAYS, text)
-    problem = find_problem(rest, name_of(customer["appliance"], text))
+    problem_asked = not asked_for or "appliance_problem" in asked_for
+    problem = find_problem(rest, name_of(customer["appliance"], text), problem_asked)
+    if not (landmark or problem or problem_asked) and "landmark" in asked_for:
+        landmark = bare_place(text)
     return ReplyFacts(
         appliance_problem=problem, landmark=landmark,
         preferred_slot=None if day else find_time(text), other_day=day and " ".join(filter(None, [day, first([(r"morning|subah|सुबह", "morning"), (r"evening|shaam|शाम", "evening")], text)])),
