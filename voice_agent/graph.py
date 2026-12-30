@@ -9,7 +9,8 @@ from .calling import after_call, calling_agent
 from .decision import after_decision, decision_agent, human_handoff
 from .detail import after_details, detail_agent
 from .rag import after_faq, faq_agent
-from .store import BOOKINGS
+from . import databases
+from .store import BOOKINGS, USE_DATABASES
 
 
 class DayState(TypedDict):
@@ -33,7 +34,8 @@ def next_customer(state: DayState) -> dict:
     return {"current": queue[0] if queue else None, "queue": queue[1:]}
 
 
-def build_graph():
+def build_graph(saver=None):
+    """The state is saved after every step: in PostgreSQL, or in memory for the tests and the public demo."""
     g = StateGraph(DayState)
     g.add_node("next_customer", next_customer)
     g.add_node("calling_agent", calling_agent)
@@ -52,4 +54,4 @@ def build_graph():
     g.add_conditional_edges("decision_agent", after_decision, ["next_customer", "human_handoff", "finish"])
     g.add_edge("human_handoff", "decision_agent")
     g.add_edge("finish", END)
-    return g.compile(checkpointer=InMemorySaver())
+    return g.compile(checkpointer=saver or (databases.checkpoints() if USE_DATABASES else InMemorySaver()))

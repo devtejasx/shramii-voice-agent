@@ -50,8 +50,10 @@ class VisitDetails(BaseModel):
 
 
 class FaqAnswer(BaseModel):
-    """The model's answer to a customer question, using only the passages we give it."""
+    """The model's answer to a customer question, using only the passages we give it.
 
-    answer_is_in_passages: bool = Field(description="true only if the passages directly answer this exact question.")
+    The order matters: the model fills the fields from top to bottom, so it writes the answer first and judges it last."""
+
+    answer: str = Field(description="Short spoken answer in English, from the passages. Empty if they do not answer it.")
     source_ids: list[str] = Field(description="Ids of the passages used, e.g. ['faq-2']. Empty if not answered.")
-    answer: str = Field(description="Short spoken answer in the customer's language. Empty if not answered.")
+    answer_is_in_passages: bool = Field(description="true if the passages directly answer this exact question, also when the answer is no.")

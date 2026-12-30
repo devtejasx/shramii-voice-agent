@@ -1,5 +1,6 @@
 """A phone in the browser for the same graph:  python -m voice_agent.web  then open http://localhost:5055"""
 import os
+import threading
 import uuid
 
 import uvicorn
@@ -9,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
 from pydantic import BaseModel
 
+from . import detail, rag
 from .graph import build_graph, new_day
 from .run import SCRIPT, config_for, save_output, schedule_rows, scripted_answer
 from .speech import language, sentences, spoken
@@ -80,5 +82,15 @@ def reply(body: Reply):
     return view(body.run_id, graph.invoke(Command(resume={"reply": body.reply}), config))
 
 
+def warm_up() -> None:
+    """Loads the models and their fixed instructions while nobody waits, so the first answer is as fast as the others."""
+    try:
+        detail.ask_model("Hello.", BOOKINGS["B01"], "09-11", ["landmark"])
+        rag.vector_store()
+    except Exception as error:      # Ollama is not running. A call would then go to a human, so only say it.
+        print(f"The language model is not ready: {error}")
+
+
 if __name__ == "__main__":
+    threading.Thread(target=warm_up, daemon=True).start()
     uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("PORT", "5055")), log_level="warning")

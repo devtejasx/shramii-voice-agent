@@ -1,15 +1,18 @@
 """PostgreSQL and MongoDB.
 
 PostgreSQL holds the facts that must agree: customers, visits, technicians, waiting list, call responses, schedule.
+LangGraph also saves every step of a running call there, so a call goes on after a restart.
 MongoDB holds what differs from call to call: transcripts, extracted JSON and the agents' decision logs.
 
   python -m voice_agent.databases          create the tables and load the mock data (this clears earlier runs)
   python -m voice_agent.databases report   tomorrow's schedule (SQL), one saved document and the human cases (MongoDB)
 """
+import atexit
 import json
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 import psycopg
@@ -27,6 +30,19 @@ HUMAN_CASES = {"sent_to_human": True}
 
 def postgres():
     return psycopg.connect(POSTGRES_URL, row_factory=dict_row, connect_timeout=5)
+
+
+@lru_cache(maxsize=1)
+def checkpoints():
+    """Where LangGraph saves the state of every call after each step. All graphs of this program share one pool of connections."""
+    from langgraph.checkpoint.postgres import PostgresSaver
+    from psycopg_pool import ConnectionPool
+
+    pool = ConnectionPool(POSTGRES_URL, min_size=1, max_size=4, open=True, kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row})
+    atexit.register(pool.close)
+    saver = PostgresSaver(pool)
+    saver.setup()       # creates its own tables the first time
+    return saver
 
 
 def mongo():
@@ -53,6 +69,9 @@ def setup() -> None:
         for w in waitlist:
             pg.execute("INSERT INTO waiting_list VALUES (%s, %s, %s, %s)",
                        (w["id"], w["appliance"], w["days_waiting"], w["can_take"]))
+    checkpoints()
+    with postgres() as pg:
+        pg.execute("TRUNCATE checkpoints, checkpoint_blobs, checkpoint_writes")
     db = mongo()
     for name in ("transcripts", "extractions", "decision_logs"):
         db[name].drop()

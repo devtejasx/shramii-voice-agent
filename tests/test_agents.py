@@ -6,6 +6,7 @@ from voice_agent.decision import ALL_SLOTS, TECH, plan
 from voice_agent.detail import DANGER, TIME, check_time, merge
 from voice_agent.graph import new_day
 from voice_agent.models import ReplyFacts, VisitDetails
+from voice_agent import rag
 from voice_agent.rag import load_passages, numbers
 from voice_agent.run import run_day, scripted_answer
 from voice_agent.store import CUSTOMERS, read_responses
@@ -165,3 +166,21 @@ def test_price_passages_keep_one_price_each():
 def test_invented_price_is_caught():
     assert not numbers("It costs ₹2,999") <= numbers("Price of AC gas refill: ₹2,499.")
     assert numbers("It costs ₹2,499") <= numbers("Price of AC gas refill: ₹2,499.")
+
+
+def test_every_passage_has_a_hindi_answer_with_the_same_numbers():
+    passages = {doc.id: doc.page_content for doc in rag.load_passages()}
+    assert set(rag.HINDI_ANSWERS) == set(passages)
+    for source, hindi in rag.HINDI_ANSWERS.items():
+        assert rag.numbers(hindi) <= rag.numbers(passages[source]), source
+
+
+def test_a_question_the_model_missed_is_still_found():
+    assert detail.find_question("Buttons kaam nahi kar rahe. Kya aap card lete ho?") == "Kya aap card lete ho?"
+    assert detail.find_question("Kya aap shaam 5 baje aa sakte ho?") is None        # about the visit time
+    assert detail.find_question("Near Central Library.") is None
+
+
+def test_the_name_of_the_appliance_is_not_a_problem():
+    assert detail.only_names_the_appliance("refrigerator", "refrigerator") and detail.only_names_the_appliance("AC repair", "ac")
+    assert not detail.only_names_the_appliance("refrigerator is not cooling", "refrigerator")

@@ -35,6 +35,7 @@ The graph stops at `interrupt()` each time it needs a customer or a dispatcher. 
 |---|---|---|
 | PostgreSQL | customers, visits, technicians and their hours, waiting list | Fixed columns that point to each other. Foreign keys stop a visit for an unknown customer or outside a technician's hours. |
 | PostgreSQL | call responses | Every row has the same few columns, and we count and filter them, for example all "no answer" rows. |
+| PostgreSQL | state of running calls (LangGraph checkpoints) | LangGraph saves every step, so a call goes on from the same point after a restart. A step must be saved completely or not at all. |
 | PostgreSQL | final schedule | It must never be half saved or double-booked. It needs transactions and a primary key. |
 | MongoDB | call transcripts | A list of lines with a different length for each call, always read as one whole. |
 | MongoDB | extracted JSON | The fields change when the prompt changes. A new field needs no table change. |
@@ -95,6 +96,7 @@ Browsers read "₹299", "9 से 11" or an English name inside a Hindi sentence
 - **A vague time is not a time.** "After lunch, maybe" leads to one more question with the exact time slots.
 - **"Do not call me again" is saved at once.** No later run dials that customer. A person decides on the visit and tells them by message.
 - **FAQ answers are checked in code.** The model must name the passage it used, and every number in the answer must be in that passage. If not, the question goes to a human.
+- **The model never writes Hindi to a customer.** In a test it said Saturday instead of Sunday in Hindi. So it finds and judges the FAQ entry in English, and the customer hears the checked Hindi text of that entry from [faq_hindi.json](data/faq_hindi.json).
 - **If the model fails, a human gets the call** with the customer's own words. The run does not stop.
 
 ## Tests on the real model
@@ -121,4 +123,3 @@ What the tests changed: the model sometimes filled in a time nobody said, and on
 - It is a simulation. No real phone call is made.
 - On a laptop without a GPU, one reply takes about 15 to 30 seconds. A real call needs a hosted or GPU model.
 - In the simulation the dispatcher decides after the calls end. The browser page shows a danger alert at once, and the integration design sends it by phone.
-- LangGraph state is kept in memory. For production it would be in PostgreSQL, as shown in the design.

@@ -1,4 +1,5 @@
 """RAG: answers a customer question from data/faq.md and data/price_list.md, or passes it to a human."""
+import json
 import re
 from functools import lru_cache
 
@@ -15,13 +16,19 @@ from .store import CUSTOMERS, DATA
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", """You answer one question from a customer of an appliance repair service.
 Use only the passages below. If they do not directly answer this exact question, set answer_is_in_passages to false. \
-A passage on a similar topic is not an answer. Never use your own knowledge and never promise anything.
-Copy prices exactly. Use one or two short sentences, in {language}.
+A passage on a similar topic is not an answer. A passage that tells the customer no, for example that we are closed then, is an answer. \
+Never use your own knowledge and never promise anything.
+Copy prices exactly. Use one or two short sentences.
 
 Passages:
 {passages}"""),
     ("human", "{question}"),
 ])
+
+
+# The model writes good English, but its Hindi had mistakes: once it said Saturday instead of Sunday.
+# So the model finds and judges the passage, and a Hindi customer hears the checked Hindi text of that passage.
+HINDI_ANSWERS = json.loads((DATA / "faq_hindi.json").read_text(encoding="utf-8"))
 
 
 def load_passages() -> list[Document]:
@@ -46,17 +53,25 @@ def numbers(text: str) -> set[str]:
     return set(re.findall(r"\d+", text.replace(",", "")))
 
 
+def in_english(question: str) -> str:
+    """The FAQ and its search model are English, so a question in Hindi letters is translated first."""
+    if not re.search(r"[\u0900-\u097F]", question):
+        return question
+    return chat_model().invoke(f"Translate this question to English. Write only the translation.\n{question}", {"run_name": "translate_question"}).content.strip()
+
+
 def answer_question(question: str, language: str) -> dict:
+    question = in_english(question)
     found = vector_store().similarity_search(question, k=4)
     passages = {doc.id: doc.page_content for doc in found}
     chain = PROMPT | chat_model().with_structured_output(FaqAnswer, method="json_schema").with_retry(stop_after_attempt=2)
-    result = chain.invoke({"question": question, "language": "Hindi" if language == "hi" else "English",
-                           "passages": "\n".join(f"[{i}] {t}" for i, t in passages.items())}, {"run_name": "answer_from_faq"})
+    result = chain.invoke({"question": question, "passages": "\n".join(f"[{i}] {t}" for i, t in passages.items())}, {"run_name": "answer_from_faq"})
     sources = [s.strip("[]") for s in result.source_ids if s.strip("[]") in passages]
     # Do not trust the model alone: it must name a real passage, and every number must come from that passage.
     grounded = bool(sources) and numbers(result.answer) <= numbers(" ".join(passages[s] for s in sources))
     answered = result.answer_is_in_passages and bool(result.answer.strip()) and grounded
-    return {"question": question, "answered": answered, "answer": result.answer if answered else None,
+    answer = HINDI_ANSWERS[sources[0]] if answered and language == "hi" else result.answer
+    return {"question": question, "answered": answered, "answer": answer if answered else None,
             "sources": sources if answered else []}
 
 

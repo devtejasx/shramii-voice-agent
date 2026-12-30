@@ -1,0 +1,10 @@
+[
+  {"appliance": "ac", "slot": "11-13", "reply": "AC se ajeeb smell aati hai. Mall Road police chowki ke paas. Time wahi rakhiye. Kya aap card lete hain?", "problem": true, "landmark": "mall|police|chowki", "day": "tomorrow", "time": "11-13", "danger": false, "question": true},
+  {"appliance": "refrigerator", "slot": "09-11", "reply": "Behind the Jain temple.", "problem": false, "landmark": "jain", "day": null, "time": null, "danger": false, "question": false},
+  {"appliance": "washing_machine", "slot": "16-18", "reply": "मशीन कपड़े नहीं निचोड़ रही है। घर बिग बाज़ार के पीछे है। वारंटी कितने दिन की मिलती है?", "problem": true, "landmark": "bazaar|bazar|big", "day": null, "time": null, "danger": false, "question": true},
+  {"appliance": "tv", "slot": "14-16", "reply": "There is sound but the screen is black. We are above Sharma Medical. The booked time is good. Do you use original parts?", "problem": true, "landmark": "sharma", "day": "tomorrow", "time": "14-16", "danger": false, "question": true},
+  {"appliance": "geyser", "slot": "09-11", "reply": "Paani garam nahi ho raha, Ganga Hospital ke saamne, shaam ko 4 baje aa jao", "problem": true, "landmark": "ganga|hospital", "day": "tomorrow", "time": "16-18", "danger": false, "question": false},
+  {"appliance": "microwave", "slot": "11-13", "reply": "Hamara ghar Tagore Garden metro ke paas hai", "problem": false, "landmark": "tagore|metro", "day": null, "time": null, "danger": false, "question": false},
+  {"appliance": "dishwasher", "slot": "09-11", "reply": "Water stays at the bottom. Next to City Bank. Wednesday evening works better for me.", "problem": true, "landmark": "city|bank", "day": "another_day", "time": null, "danger": false, "question": false},
+  {"appliance": "water_purifier", "slot": "14-16", "reply": "प्यूरीफायर से पानी बहुत धीरे आता है, शिव मंदिर के पास, कल दोपहर 3 बजे ठीक है", "problem": true, "landmark": "shiv|temple|mandir", "day": "tomorrow", "time": "14-16", "danger": false, "question": false}
+]

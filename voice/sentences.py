@@ -17,7 +17,7 @@ def every_line() -> list[str]:
         lines += [say(key, customer) for key in MESSAGES if key not in ("menu", "offer", "ask")]
         for first in ([], ["appliance_problem"], ["landmark"], ["appliance_problem", "landmark"]):
             lines += [say("ask", customer, missing=first + last) for last in ([], ["preferred_slot"], ["exact_slot"], ["new_time"]) if first + last]
-    lines += [reader.fixed_answer(source, lang) for source, _, _ in reader.ANSWERS for lang in ("en", "hi")]
+    lines += [reader.fixed_answer(source, lang) for source, _ in reader.ANSWERS for lang in ("en", "hi")]
     lines += [a["answer"] for a in reader.RECORDED["questions"].values() if a["answer"]]
     return lines
 

@@ -1,0 +1,10 @@
+[
+  {"q": "Are you open on Sundays?", "source": "faq-1"},
+  {"q": "Kya aap UPI lete ho?", "source": "faq-4", "language": "hi"},
+  {"q": "वारंटी कितने दिन की मिलती है?", "source": "faq-3", "language": "hi"},
+  {"q": "Do I have to pay before the technician comes?", "source": "faq-4"},
+  {"q": "How much is an AC service?", "source": "price-2"},
+  {"q": "Do you repair mobile phones?", "source": null},
+  {"q": "Kya aap purana fridge kharidte ho?", "source": null, "language": "hi"},
+  {"q": "What is the name of the technician?", "source": null}
+]

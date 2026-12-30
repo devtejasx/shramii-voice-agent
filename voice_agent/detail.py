@@ -8,7 +8,7 @@ from langgraph.types import interrupt
 from .llm import chat_model
 from .calling import STOP
 from .decision import find_slot
-from .messages import say
+from .messages import SPOKEN_APPLIANCE, say
 from .models import ReplyFacts, VisitDetails
 from .store import CUSTOMERS, save_response, set_do_not_call
 
@@ -33,6 +33,9 @@ Examples:
 Reply: "Mixer band pada hai, ghar post office ke peeche, parso subah aana"
 {{"appliance_problem": "mixer does not start", "landmark": "behind the post office", "preferred_slot": "09-11", \
  "other_day": "day after tomorrow morning", "plan_change": null, "is_dangerous": false, "customer_question": null}}
+Reply: "Mixer se awaaz aati hai. Theek hone mein kitni der lagegi?"
+{{"appliance_problem": "mixer makes a noise", "landmark": null, "preferred_slot": null, "other_day": null, "plan_change": null, \
+"is_dangerous": false, "customer_question": "How long will the repair take?"}}
 Reply: "theek hai ji"
 {{"appliance_problem": null, "landmark": null, "preferred_slot": null, "other_day": null, "plan_change": null, \
 "is_dangerous": false, "customer_question": null}}"""),
@@ -53,6 +56,32 @@ NOT_HOME = re.compile(r"\b(not|won'?t) be (at )?home|not at home|ghar (par|pe|me
 ANY_TIME = re.compile(r"\b(any ?time|whenever|kabhi bhi)\b|कभी भी", re.IGNORECASE)
 OTHER_DAY = re.compile(r"\b((mon|tues|wednes|thurs|fri|satur|sun)day|day after|next week|parso|somvaa?r|mangalvaa?r|budhvaa?r|guruvaa?r|"
                        r"shukravaa?r|shanivaa?r|ravivaa?r|itvaa?r)\b|परसों|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार", re.IGNORECASE)
+
+
+# The model sometimes misses a question, most often one in Hindi. Then the customer would get no answer at all.
+QUESTION = re.compile(r"how (much|long|many)|do you|can i|will i|is there|are you|(which|what) .*\?|kitn[aei]|kya |क्या |कितन", re.I)
+HOURS = {"nau": 9, "नौ": 9, "das": 10, "दस": 10, "gyarah": 11, "ग्यारह": 11, "barah": 12, "बारह": 12, "ek": 1, "एक": 1, "do": 2, "दो": 2,
+         "teen": 3, "तीन": 3, "char": 4, "chaar": 4, "चार": 4, "paanch": 5, "panch": 5, "पांच": 5, "पाँच": 5}
+HOUR = re.compile(rf"(?<!\S)(\d+|{'|'.join(HOURS)})(?::\d\d)?\s*(?:am|pm|a\.m|p\.m|baje|bje|बजे|o'?clock|(?:to|-|and|se|से)\s*\d)|(?:at|between)\s+(\d+)", re.I)
+
+
+def find_question(text: str) -> str | None:
+    """The question in the reply, in the customer's own words. A wish about the visit time is not a question for the FAQ."""
+    for part in re.split(r"(?<=[.!?।])", text):
+        if not (m := QUESTION.search(part)):
+            continue
+        if "?" not in part:         # speech has no punctuation. "charge kitna hai": the topic is just before the question word
+            before = part[:m.start()].split()
+            part = " ".join((before[-3:] if re.match("kitn|कितन", m[0], re.I) else []) + [part[m.start():]])
+        if not HOUR.search(part):
+            return part.strip()
+    return None
+
+
+def only_names_the_appliance(problem: str, appliance: str) -> bool:
+    """"refrigerator" is not a problem. The model once wrote it when the customer only told us the landmark."""
+    names = set(re.findall(r"\w+", f"{appliance.replace('_', ' ')} {SPOKEN_APPLIANCE[appliance][0]}".lower()))
+    return not set(re.findall(r"\w+", problem.lower())) - names - {"the", "my", "a", "is", "repair", "problem", "issue", "visit"}
 
 
 def check_time(reply: str, facts: ReplyFacts, booked: str = "") -> ReplyFacts:
@@ -84,6 +113,10 @@ def extract(reply: str, customer: dict, slot: str, asked_for: list[str]) -> Repl
         facts.plan_change = "stop_calls"
     elif NOT_HOME.search(reply):
         facts.plan_change = "not_home"
+    if facts.appliance_problem and only_names_the_appliance(facts.appliance_problem, customer["appliance"]):
+        facts.appliance_problem = None
+    if not facts.customer_question:
+        facts.customer_question = find_question(reply)
     return check_time(reply, facts, slot)
 
 

@@ -10,9 +10,9 @@ import re
 from pathlib import Path
 
 from voice_agent.calling import STOP
-from voice_agent.detail import ANY_TIME, NOT_HOME, TIME, VAGUE
+from voice_agent.detail import ANY_TIME, HOUR, HOURS, NOT_HOME, QUESTION, TIME, VAGUE, find_question
 from voice_agent.models import ReplyFacts
-from voice_agent.rag import load_passages
+from voice_agent.rag import HINDI_ANSWERS, load_passages
 
 RECORDED = json.loads(Path(__file__).with_name("recorded.json").read_text(encoding="utf-8"))
 
@@ -29,9 +29,6 @@ FAULTS = [
 FILLER = set("haan ha ji yes ok okay hello theek thik hai bas karwana boliye thanks please actually well my the a is it hi no nahi pata जी हाँ हां ठीक है".split())
 
 # ---- when ----
-HOURS = {"nau": 9, "नौ": 9, "das": 10, "दस": 10, "gyarah": 11, "ग्यारह": 11, "barah": 12, "बारह": 12, "ek": 1, "एक": 1, "do": 2, "दो": 2,
-         "teen": 3, "तीन": 3, "char": 4, "chaar": 4, "चार": 4, "paanch": 5, "panch": 5, "पांच": 5, "पाँच": 5}
-HOUR = re.compile(rf"(?<!\S)(\d+|{'|'.join(HOURS)})(?::\d\d)?\s*(?:am|pm|a\.m|p\.m|baje|bje|बजे|o'?clock|(?:to|-|and|se|से)\s*\d)|(?:at|between)\s+(\d+)", re.I)
 SLOT_OF_HOUR = {9: "09-11", 10: "09-11", 11: "11-13", 12: "11-13", 1: "11-13", 2: "14-16", 3: "14-16", 4: "16-18", 5: "16-18"}
 BOOKED = r"same time|booked|(wahi|yahi|usi|us) (time|samay|pe|par)|(time|samay) (wahi|yahi)|time (theek|thik|sahi|is fine|is ok|is good)|(that|the) time|(वही|यही|उसी) (समय|टाइम|ठीक)|(समय|टाइम) (वही|यही|ठीक)"
 PART_OF_DAY = [(r"morning|subah|सुबह", "09-11"), (r"noon|dopahar|दोपहर", "14-16"), (r"evening|shaam|sham\b|शाम", "16-18")]
@@ -55,29 +52,28 @@ LETTERS = dict(zip("अआइईउऊएऐओऔकखगघचछजझटठ
 SIGNS = dict(zip("ािीुूेैोौॉंँ", "a i i u u e ai o au o n n".split()))
 
 # ---- questions ----
-QUESTION = re.compile(r"how (much|long|many)|do you|can i|will i|is there|are you|(which|what) .*\?|kitn[aei]|kya |क्या |कितन", re.I)
-ANSWERS = [     # id of the passage, words that point to it, and its Hindi answer. The English answer is the passage itself.
-    ("price-3", r"(?=.*(\bac\b|एसी|air con))(?=.*(gas|गैस))", "एसी में गैस भरने का दाम ₹2,499 है। लीक की जाँच इसमें शामिल है।"),
-    ("price-4", r"(?=.*(fridge|refrigerator|फ्रिज))(?=.*(gas|गैस))", "फ्रिज में गैस भरने का दाम ₹2,199 है।"),
-    ("price-2", r"(?=.*(\bac\b|एसी))(?=.*(service|servicing|cleaning|सर्विस|सफाई))", "एसी की सर्विस और सफ़ाई का दाम ₹599 है।"),
-    ("price-5", r"thermostat", "फ्रिज का थर्मोस्टेट बदलने का दाम ₹1,150 है। पार्ट इसमें शामिल है।"),
-    ("price-6", r"drain pump", "वॉशिंग मशीन का ड्रेन पंप बदलने का दाम ₹1,350 है। पार्ट इसमें शामिल है।"),
-    ("price-7", r"(?=.*(washing|वॉशिंग))(?=.*(cleaning|सफाई))", "वॉशिंग मशीन की पूरी सफ़ाई का दाम ₹699 है।"),
-    ("price-8", r"\belement|एलिमेंट", "गीज़र का हीटिंग एलिमेंट बदलने का दाम ₹950 है। पार्ट इसमें शामिल है।"),
-    ("price-9", r"magnetron", "माइक्रोवेव का मैग्नेट्रॉन बदलने का दाम ₹1,800 है। पार्ट इसमें शामिल है।"),
-    ("price-10", r"filter|फिल्टर|फ़िल्टर", "वॉटर प्यूरीफायर के फ़िल्टर बदलने का दाम ₹1,250 है।"),
-    ("price-11", r"backlight", "टीवी की बैकलाइट ठीक करने का दाम ₹2,300 है।"),
-    ("price-12", r"spray arm", "डिशवॉशर का स्प्रे आर्म बदलने का दाम ₹850 है। पार्ट इसमें शामिल है।"),
-    ("faq-5", r"(?=.*(cancel|reschedul|रद्द))(?=.*(charge|free|fee|pais|paise|चार्ज|पैसे))", "विज़िट से 2 घंटे पहले तक रद्द करना या समय बदलना मुफ़्त है। उसके बाद ₹299 लगते हैं।"),
-    ("faq-3", r"warrant|guarant|वारंटी|गारंटी", "मरम्मत पर 30 दिन की और नए पुर्ज़ों पर 90 दिन की वारंटी है।"),
-    ("faq-4", r"\bupi\b|\bcard\b|\bpay\b|payment|यूपीआई|पेमेंट|कार्ड|भुगतान", "काम पूरा होने के बाद आप UPI, कार्ड या नकद से पैसे दे सकते हैं।"),
-    ("faq-1", r"sunday|working hours|timings?|itva+r|raviva+r|रविवार|इतवार|कब खुल", "टेक्नीशियन सोमवार से शनिवार, सुबह 9 से शाम 6 बजे तक आते हैं। रविवार को छुट्टी रहती है।"),
-    ("faq-7", r"original|genuine|asli|असली|ओरिजिनल", "हाँ, हम ब्रांड के असली पुर्ज़े लगाते हैं। न मिलने पर टेक्नीशियन पहले आपसे पूछता है।"),
-    ("faq-8", r"how long|kitna (time|samay|der)|kitni der|कितनी देर|कितना (समय|टाइम)", "ज़्यादातर मरम्मत 45 से 90 मिनट में हो जाती है।"),
-    ("faq-6", r"which appliances|do you (repair|fix)|theek karte|ठीक करते", "हम फ्रिज, एसी, वॉशिंग मशीन, गीज़र, डिशवॉशर, टीवी, माइक्रोवेव और वॉटर प्यूरीफायर ठीक करते हैं।"),
-    ("faq-9", r"(need|have) to be (at )?home|ghar (par|pe) (rehna|hona)|घर पर (रहना|होना)", "हाँ, पूरी विज़िट के दौरान घर पर कोई बड़ा व्यक्ति होना चाहिए।"),
-    ("faq-10", r"prepare|taiya+ri|तैयारी", "मशीन के आसपास की जगह खाली रखें। बिल या मॉडल नंबर हो, तो पास रखें।"),
-    ("faq-2", r"(?!.*(repair|मरम्मत|रिपेयर|thee?k kar)).*(visit.*(cost|charge|fee)|charge|fees\b|चार्ज|शुल्क|फीस)", "विज़िट का शुल्क ₹299 है। मरम्मत करवाने पर यह नहीं लगता।"),
+ANSWERS = [     # id of the passage, and words that point to it
+    ("price-3", r"(?=.*(\bac\b|एसी|air con))(?=.*(gas|गैस))"),
+    ("price-4", r"(?=.*(fridge|refrigerator|फ्रिज))(?=.*(gas|गैस))"),
+    ("price-2", r"(?=.*(\bac\b|एसी))(?=.*(service|servicing|cleaning|सर्विस|सफाई))"),
+    ("price-5", r"thermostat"),
+    ("price-6", r"drain pump"),
+    ("price-7", r"(?=.*(washing|वॉशिंग))(?=.*(cleaning|सफाई))"),
+    ("price-8", r"\belement|एलिमेंट"),
+    ("price-9", r"magnetron"),
+    ("price-10", r"filter|फिल्टर|फ़िल्टर"),
+    ("price-11", r"backlight"),
+    ("price-12", r"spray arm"),
+    ("faq-5", r"(?=.*(cancel|reschedul|रद्द))(?=.*(charge|free|fee|pais|paise|चार्ज|पैसे))"),
+    ("faq-3", r"warrant|guarant|वारंटी|गारंटी"),
+    ("faq-4", r"\bupi\b|\bcard\b|\bpay\b|payment|यूपीआई|पेमेंट|कार्ड|भुगतान"),
+    ("faq-1", r"sunday|working hours|timings?|itva+r|raviva+r|रविवार|इतवार|कब खुल"),
+    ("faq-7", r"original|genuine|asli|असली|ओरिजिनल"),
+    ("faq-8", r"how long|kitna (time|samay|der)|kitni der|कितनी देर|कितना (समय|टाइम)"),
+    ("faq-6", r"which appliances|do you (repair|fix)|theek karte|ठीक करते"),
+    ("faq-9", r"(need|have) to be (at )?home|ghar (par|pe) (rehna|hona)|घर पर (रहना|होना)"),
+    ("faq-10", r"prepare|taiya+ri|तैयारी"),
+    ("faq-2", r"(?!.*(repair|मरम्मत|रिपेयर|thee?k kar)).*(visit.*(cost|charge|fee)|charge|fees\b|चार्ज|शुल्क|फीस)"),
 ]
 
 
@@ -130,18 +126,6 @@ def find_problem(text: str, appliance: str) -> str | None:
     return None
 
 
-def find_question(text: str) -> str | None:
-    for part in re.split(r"(?<=[.!?।])", text):
-        if not (m := QUESTION.search(part)):
-            continue
-        if "?" not in part:         # speech has no punctuation. "charge kitna hai": the topic is just before the question word
-            before = part[:m.start()].split()
-            part = " ".join((before[-3:] if re.match("kitn|कितन", m[0], re.I) else []) + [part[m.start():]])
-        if not HOUR.search(part):   # "can you come at 5?" is about the time and not for the FAQ
-            return part.strip()
-    return None
-
-
 def read_reply(reply: str, customer: dict, slot: str, asked_for: list[str]) -> ReplyFacts:
     """The same job as ask_model in voice_agent/detail.py."""
     if reply in RECORDED["replies"]:
@@ -157,9 +141,8 @@ def read_reply(reply: str, customer: dict, slot: str, asked_for: list[str]) -> R
 
 
 def fixed_answer(source: str, language: str) -> str:
-    hindi = next(a[2] for a in ANSWERS if a[0] == source)
     if language == "hi":
-        return hindi
+        return HINDI_ANSWERS[source]
     text = next(doc.page_content for doc in load_passages() if doc.id == source)
     return text.split("? ", 1)[-1] if source.startswith("faq") else re.sub(r"^Price of (.+): (₹[\d,]+)\. (.+)$", r"\1 costs \2. \3", text)
 

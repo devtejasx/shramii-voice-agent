@@ -1,8 +1,11 @@
 """These need the two databases. They are skipped when the databases are not running. Everything is rolled back or removed."""
 import psycopg
 import pytest
+from langgraph.types import Command
 
 from voice_agent import databases
+from voice_agent.graph import build_graph, new_day
+from voice_agent.run import config_for
 
 try:
     databases.postgres().close()
@@ -55,3 +58,17 @@ def test_saved_responses_survive_a_repeat():
     with databases.postgres() as pg:
         pg.execute("DELETE FROM call_responses WHERE run_id = 'pytest'")
     assert [r["outcome"] for r in rows] == ["confirmed"]
+
+
+def test_a_call_goes_on_after_a_restart(fake_model):
+    call = config_for("pytest-restart")
+    before = build_graph(databases.checkpoints())
+    before.invoke(new_day(["B01"]), call)
+    before.invoke(Command(resume={"reply": "1"}), call)
+    databases.checkpoints.cache_clear()             # a new program: new connections, and nothing in its memory
+    after = build_graph(databases.checkpoints())
+    try:
+        done = after.invoke(Command(resume={"reply": "The fridge is broken, near the temple, same time"}), call)
+        assert done["calls"]["B01"]["outcome"] == "confirmed" and done["decisions"]["B01"]["decision"] == "KEEP"
+    finally:
+        databases.checkpoints().delete_thread("pytest-restart")
