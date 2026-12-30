@@ -184,3 +184,10 @@ def test_a_question_the_model_missed_is_still_found():
 def test_the_name_of_the_appliance_is_not_a_problem():
     assert detail.only_names_the_appliance("refrigerator", "refrigerator") and detail.only_names_the_appliance("AC repair", "ac")
     assert not detail.only_names_the_appliance("refrigerator is not cooling", "refrigerator")
+
+
+def test_an_answer_must_use_the_words_of_the_passage():
+    hours = "What are your working hours? Technicians visit from 9 am to 6 pm, Monday to Saturday. We are closed on Sunday."
+    assert rag.uses_the_words_of("We are closed on Sunday.", hours)
+    assert not rag.uses_the_words_of("No.", hours)
+    assert not rag.uses_the_words_of("No, we do not buy old refrigerators.", "Which appliances do you repair? We repair refrigerators and TVs.")

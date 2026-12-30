@@ -56,4 +56,4 @@ class FaqAnswer(BaseModel):
 
     answer: str = Field(description="Short spoken answer in English, from the passages. Empty if they do not answer it.")
     source_ids: list[str] = Field(description="Ids of the passages used, e.g. ['faq-2']. Empty if not answered.")
-    answer_is_in_passages: bool = Field(description="true if the passages directly answer this exact question, also when the answer is no.")
+    answer_is_in_passages: bool = Field(description="true only if the passages directly answer this exact question.")

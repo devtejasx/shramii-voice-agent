@@ -16,8 +16,7 @@ from .store import CUSTOMERS, DATA
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", """You answer one question from a customer of an appliance repair service.
 Use only the passages below. If they do not directly answer this exact question, set answer_is_in_passages to false. \
-A passage on a similar topic is not an answer. A passage that tells the customer no, for example that we are closed then, is an answer. \
-Never use your own knowledge and never promise anything.
+A passage on a similar topic is not an answer. Never use your own knowledge and never promise anything.
 Copy prices exactly. Use one or two short sentences.
 
 Passages:
@@ -53,6 +52,13 @@ def numbers(text: str) -> set[str]:
     return set(re.findall(r"\d+", text.replace(",", "")))
 
 
+def uses_the_words_of(answer: str, passage: str) -> bool:
+    """"No." or "No, we do not buy old fridges." is a guess when the passage never speaks of it. Half of the words must come from there."""
+    small = "yes not the and for you your can our are will with have has does that this from they".split()
+    words = [w.rstrip("s") for w in re.findall(r"[a-z]{3,}", answer.lower()) if w not in small]
+    return bool(words) and sum(w in passage.lower() for w in words) >= len(words) / 2
+
+
 def in_english(question: str) -> str:
     """The FAQ and its search model are English, so a question in Hindi letters is translated first."""
     if not re.search(r"[\u0900-\u097F]", question):
@@ -67,8 +73,9 @@ def answer_question(question: str, language: str) -> dict:
     chain = PROMPT | chat_model().with_structured_output(FaqAnswer, method="json_schema").with_retry(stop_after_attempt=2)
     result = chain.invoke({"question": question, "passages": "\n".join(f"[{i}] {t}" for i, t in passages.items())}, {"run_name": "answer_from_faq"})
     sources = [s.strip("[]") for s in result.source_ids if s.strip("[]") in passages]
-    # Do not trust the model alone: it must name a real passage, and every number must come from that passage.
-    grounded = bool(sources) and numbers(result.answer) <= numbers(" ".join(passages[s] for s in sources))
+    # Do not trust the model alone: it must name a real passage, and the numbers and words must come from that passage.
+    used = " ".join(passages[s] for s in sources)
+    grounded = bool(sources) and numbers(result.answer) <= numbers(used) and uses_the_words_of(result.answer, used)
     answered = result.answer_is_in_passages and bool(result.answer.strip()) and grounded
     answer = HINDI_ANSWERS[sources[0]] if answered and language == "hi" else result.answer
     return {"question": question, "answered": answered, "answer": answer if answered else None,
