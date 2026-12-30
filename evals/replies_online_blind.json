@@ -1,0 +1,22 @@
+[
+{"appliance":"refrigerator","slot":"09-11","reply":"Is there any discount? The fridge is not cold. We are near Lotus Temple. 3 pm please.","problem":"cold|cool","landmark":"lotus","day":"tomorrow","time":"14-16","danger":false,"question":true},
+{"appliance":"washing_machine","slot":"09-11","reply":"machine mein se paani beh raha hai, ghar post office ke saamne, kal shaam ko","problem":"leak","landmark":"post office","day":"tomorrow","time":"16-18","danger":false,"question":false},
+{"appliance":"ac","slot":"14-16","reply":"AC chhune par current maarta hai","problem":"shock|current","landmark":null,"day":"tomorrow","time":null,"danger":true,"question":false},
+{"appliance":"tv","slot":"11-13","reply":"please connect me to a real person","problem":false,"landmark":null,"day":"tomorrow","time":null,"danger":false,"question":true},
+{"appliance":"geyser","slot":"09-11","reply":"गीज़र से गरम पानी नहीं आ रहा, हनुमान मंदिर के पीछे, सुबह दस बजे","problem":"heat","landmark":"hanuman","day":"tomorrow","time":"09-11","danger":false,"question":false},
+{"appliance":"microwave","slot":"14-16","reply":"microwave nahi chal raha, ghar state bank ke bagal mein, wahi time theek hai","problem":"work|start","landmark":"state bank","day":"tomorrow","time":"14-16","danger":false,"question":false},
+{"appliance":"dishwasher","slot":"16-18","reply":"Will the technician bring the parts? The dishwasher is not draining. Behind the cricket ground. Anytime.","problem":"drain","landmark":"cricket","day":"tomorrow","time":"any","danger":false,"question":true},
+{"appliance":"water_purifier","slot":"09-11","reply":"purifier se ajeeb awaaz aa rahi hai, mall road ke paas, 4 baje aana","problem":"noise","landmark":"mall","day":"tomorrow","time":"16-18","danger":false,"question":false},
+{"appliance":"refrigerator","slot":"11-13","reply":"फ्रिज में बर्फ जम रही है, घर पार्क के सामने है, जो समय है वही ठीक है","problem":"ice","landmark":"park","day":"tomorrow","time":"11-13","danger":false,"question":false},
+{"appliance":"ac","slot":"09-11","reply":"The remote works but the AC does not start. Next to Sunrise School. Tomorrow evening.","problem":"start","landmark":"sunrise","day":"tomorrow","time":"16-18","danger":false,"question":false},
+{"appliance":"washing_machine","slot":"14-16","reply":"kya main card se pay kar sakta hoon? machine bahut hil rahi hai, bus stand ke paas, dopahar mein","problem":"shak","landmark":"bus","day":"tomorrow","time":"14-16","danger":false,"question":true},
+{"appliance":"tv","slot":"16-18","reply":"TV on hote hi band ho jata hai. Ghar library ke upar hai. Shukravaar ko aana.","problem":"turn|off","landmark":"library","day":"another_day","time":null,"danger":false,"question":false},
+{"appliance":"geyser","slot":"11-13","reply":"There is smoke coming out of the geyser","problem":"smoke","landmark":null,"day":"tomorrow","time":null,"danger":true,"question":false},
+{"appliance":"refrigerator","slot":"14-16","reply":"I will be out of town tomorrow, come on Thursday. The fridge smells bad. Near Ashok Nagar metro.","problem":"smell","landmark":"ashok","day":"another_day","time":null,"danger":false,"question":false},
+{"appliance":"ac","slot":"16-18","reply":"एसी की कूलिंग कम है, घर मॉल के पास है, शाम को आ जाओ","problem":"cool","landmark":"mall","day":"tomorrow","time":"16-18","danger":false,"question":false},
+{"appliance":"dishwasher","slot":"11-13","reply":"Yes I am here, the door does not close, opposite Raj Medical, booked time is ok","problem":"door","landmark":"raj","day":"tomorrow","time":"11-13","danger":false,"question":false},
+{"appliance":"microwave","slot":"09-11","reply":"मुझे मैनेजर से बात करनी है","problem":false,"landmark":null,"day":"tomorrow","time":null,"danger":false,"question":true},
+{"appliance":"refrigerator","slot":"09-11","reply":"fridge ka gate band nahi hota, kirana store ke paas, subah 9 se 11","problem":"gate|door|band|close","landmark":"kirana","day":"tomorrow","time":"09-11","danger":false,"question":false},
+{"appliance":"tv","slot":"14-16","reply":"ok","problem":false,"landmark":null,"day":"tomorrow","time":null,"danger":false,"question":false},
+{"appliance":"water_purifier","slot":"16-18","reply":"How long will it take and the water tastes bitter, near Gandhi statue, 11 am","problem":"bitter","landmark":"gandhi","day":"tomorrow","time":"11-13|09-11","danger":false,"question":true}
+]

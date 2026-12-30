@@ -72,8 +72,8 @@ The browser page can speak and listen through Chrome. Tap a customer to answer t
 
 A free web host cannot run a 7B model, so the public page is a demo of the same graph and the same screens, with two differences:
 
-- **No model runs there.** Every scripted reply gets the answer that `qwen2.5:7b` gave on my laptop ([online/recorded.json](online/recorded.json), made with `python -m online.record`). Other words are read by phrase rules in [online/reader.py](online/reader.py). On 18 new replies the rules read 15 fully right the first time ([evals/replies_online.json](evals/replies_online.json)). I then fixed the other three.
-- **No databases.** Nothing a visitor types is saved.
+- **No model runs there.** Every scripted reply gets the answer that `qwen2.5:7b` gave on my laptop ([online/recorded.json](online/recorded.json), made with `python -m online.record`). Other words are read by phrase rules in [online/reader.py](online/reader.py). On 18 new replies the rules read 15 fully right the first time ([evals/replies_online.json](evals/replies_online.json)). I then fixed the other three. Later I wrote 44 harder replies, and the rules read only 20 of them fully right. I fixed the rules with [24 of those](evals/replies_online_new.json) and kept [the other 20](evals/replies_online_blind.json) aside: these went from 9 to 19 right. "After 4" and "half past four" are still not understood, so the agent asks for the time again.
+- **No databases.** Nothing a visitor types is saved. Vercel Web Analytics only counts page visits.
 
 The checks for danger, time and "do not call me" are the same code. To judge the language part, please use the laptop version.
 

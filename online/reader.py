@@ -11,6 +11,7 @@ from pathlib import Path
 
 from voice_agent.calling import STOP
 from voice_agent.detail import ANY_TIME, HOUR, HOURS, NOT_HOME, QUESTION, TIME, VAGUE, find_question
+from voice_agent.messages import SPOKEN_APPLIANCE
 from voice_agent.models import ReplyFacts
 from voice_agent.rag import HINDI_ANSWERS, load_passages
 
@@ -19,14 +20,22 @@ RECORDED = json.loads(Path(__file__).with_name("recorded.json").read_text(encodi
 # ---- what is wrong. Hindi phrases become English. An English sentence is kept as the customer said it. ----
 FAULTS = [
     (r"chingaari|chingari|चिंगारी", "gives off sparks"), (r"jalne ki|जलने की|aag jaisi", "has a burning smell"),
-    (r"dhuaa?n|धुआँ|धुआं", "gives off smoke"), (r"jhatka|current lag|झटका|करंट", "gives an electric shock"),
-    (r"thand[aiy]+ (hawa )?na|ठंड[ाीे]( हवा)? नहीं|cooling na", "is not cooling"), (r"garam na|गर[मी]?म? नहीं|गर्म नहीं", "is not heating"),
+    (r"dhuaa?n|धुआँ|धुआं", "gives off smoke"), (r"jhatka|current (lag|maa?r)|झटका|करंट", "gives an electric shock"),
+    (r"thand[aiy]+ (hawa )?na|ठंड[ाीे]( हवा)? नहीं|cooling na", "is not cooling"), (r"cooling (bahut |thodi )?kam|kam thand|(कूलिंग|ठंडा) (बहुत )?कम|कम ठंड", "is not cooling well"),
+    (r"garam (paani |pani )?na|(गरम|गर्म) (पानी )?नहीं", "is not heating"),
     (r"dheere.*garam|der se garam", "heats slowly"), (r"tapak|ris raha|leak (kar|ho)|टपक|रिस रहा|लीक", "leaks water"),
+    (r"(paani|pani|पानी) ((?!na|नहीं|kam|कम)\S+ ){0,2}(gir|nikal|beh|bah|गिर|निकल|बह)(?!ut|ुत)\S* (?!na|नहीं)", "leaks water"),
+    (r"(paani|pani|पानी) (bahut |बहुत )?(kam|कम)\b", "has a low water flow"), (r"bara?f|बर्फ", "has too much ice"),
     (r"band ho ja|बंद हो जा", "turns off by itself"), (r"chalu na|start na|on na|चालू नहीं|शुरू नहीं|band (hai|pad)|बंद (है|पड़)", "does not start"),
     (r"awaa?z|shor |आवाज़ (कर|आ रही|बहुत)|बहुत आवाज़|शोर", "makes a noise"), (r"tasveer|picture na|तस्वीर नहीं", "has no picture"),
-    (r"ghoom na|घूम नहीं", "does not spin"), (r"hilt[ai]|hil rah|हिलत|हिल रह", "shakes a lot"), (r"badbu|बदबू", "has a bad smell"), (r"kaam na|काम नहीं|kharab|ख़राब|खराब", "does not work"),
+    (r"ghoom na|घूम नहीं", "does not spin"), (r"hilt[ai]|hil rah|हिलत|हिल रह", "shakes a lot"), (r"badbu|बदबू", "has a bad smell"),
+    (r"kaam na|chal na|nahi chal|चल नहीं|नहीं चल|काम नहीं|kharab|ख़राब|खराब", "does not work"),
 ]
-FILLER = set("haan ha ji yes ok okay hello theek thik hai bas karwana boliye thanks please actually well my the a is it hi no nahi pata जी हाँ हां ठीक है".split())
+FILLER = set("haan ha ji yes ok okay hello theek thik hai bas karwana boliye thanks please actually well my the a i am here speaking is it hi no nahi pata जी हाँ हां ठीक है".split())
+
+# ---- a request for a person, or a question. Neither says what is wrong with the machine. ----
+PERSON = re.compile(r"(talk|speak|connect|transfer)\b.{0,20}\b(manager|human|person|someone|agent|owner)|(manager|insaan|aadmi|owner|kisi) se baa?t|(मैनेजर|इंसान|आदमी|मालिक|किसी) से बात", re.I)
+ASKS = re.compile(r"\s*((what|which|how|who|when|where|why|is|are|do|does|can|could|will|would|should|may|kya|kitn[aei]|kab|kaun|kahan|kaise)\b|क्या|कितन|कब |कौन|कहाँ|कैसे)", re.I)
 
 # ---- when ----
 SLOT_OF_HOUR = {9: "09-11", 10: "09-11", 11: "11-13", 12: "11-13", 1: "11-13", 2: "14-16", 3: "14-16", 4: "16-18", 5: "16-18"}
@@ -116,10 +125,29 @@ def find_time(text: str) -> str | None:
     return "booked_time" if re.search(BOOKED, text, re.I) else first(PART_OF_DAY, text)
 
 
+def find_request(text: str) -> str | None:
+    """What a person has to answer: a question that is not about the visit time, or a wish to talk to somebody."""
+    pieces = [p.strip() for p in re.split(r"(?<=[.,!?।])", text) if p.strip()]
+    for piece in pieces:
+        about_the_visit = TIME.search(piece) or first(DAYS, piece) or re.search(r"\b(come|aa? sak)", piece, re.I)
+        if PERSON.search(piece) or (piece.endswith("?") and ASKS.match(piece) and not about_the_visit):
+            return piece
+    return next(filter(None, map(find_question, pieces)), None) or find_question(text)
+
+
+def name_of(appliance: str, text: str) -> str:
+    """The booked appliance, or another one when the customer only talks about that one."""
+    said = [key for key, (english, hindi) in SPOKEN_APPLIANCE.items() if re.search(rf"\b({english}|{key})\b|{hindi}", text, re.I)]
+    return (appliance if appliance in said or not said else said[0]).replace("_", " ").replace("ac", "AC")
+
+
 def find_problem(text: str, appliance: str) -> str | None:
     if fault := first(FAULTS, text):
         return f"{appliance} {fault}"
-    for piece in re.split(r"[.,!?।]|\band\b|\baur\b|और", text):
+    for piece in re.split(r"(?<=[.,!?।])|\band\b|\baur\b|और", text):
+        if PERSON.search(piece) or ASKS.match(piece):
+            continue
+        piece = piece.strip(" .,!?।")
         not_a_problem = any(p.search(piece) for p in (TIME, VAGUE, NOT_HOME, STOP, QUESTION)) or re.search(f"{AWAY}|{CANCEL}", piece, re.I) or first(DAYS, piece)
         if not not_a_problem and len([w for w in piece.split() if w.lower() not in FILLER]) >= 2 and len(piece.split()) >= 3:
             return re.sub(r"\s+(my house is|house is|we (live|are)|i live|ghar|घर)\s*$", "", piece.strip(), flags=re.I)
@@ -133,11 +161,12 @@ def read_reply(reply: str, customer: dict, slot: str, asked_for: list[str]) -> R
     text = " ".join(reply.split())
     landmark, rest = find_place(text)
     day = first(DAYS, text)
+    problem = find_problem(rest, name_of(customer["appliance"], text))
     return ReplyFacts(
-        appliance_problem=find_problem(rest, customer["appliance"].replace("_", " ").replace("ac", "AC")), landmark=landmark,
+        appliance_problem=problem, landmark=landmark,
         preferred_slot=None if day else find_time(text), other_day=day and " ".join(filter(None, [day, first([(r"morning|subah|सुबह", "morning"), (r"evening|shaam|शाम", "evening")], text)])),
         plan_change="cancel" if re.search(CANCEL, text, re.I) else "not_home" if re.search(AWAY, text, re.I) else None,
-        is_dangerous=False, customer_question=find_question(text))
+        is_dangerous=bool(re.search("electric shock|sparks|smoke|burning", problem or "")), customer_question=find_request(text))
 
 
 def fixed_answer(source: str, language: str) -> str:

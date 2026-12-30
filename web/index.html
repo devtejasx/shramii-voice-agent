@@ -108,7 +108,7 @@
     <section id="all" hidden><h2>All calls</h2><div class="scroll" id="calls"></div></section>
   </div>
 </main>
-<footer><span>All customers are made up.</span><a href="https://github.com/devtejasx/shramii-voice-agent">Code and README</a><a href="https://github.com/devtejasx/shramii-voice-agent/blob/main/docs/integration_design.pdf">Integration design</a><a href="https://github.com/devtejasx/shramii-voice-agent/blob/main/output/test_cases.md">8 test cases</a></footer>
+<footer><span>All customers are made up.</span><a href="https://github.com/devtejasx/shramii-voice-agent">Code and README</a><a href="https://github.com/devtejasx/shramii-voice-agent/blob/main/docs/integration_design.pdf">Integration design</a><a href="https://github.com/devtejasx/shramii-voice-agent/blob/main/output/test_cases.md">8 test cases</a><a href="https://smith.langchain.com/public/b18a2d55-02ad-4b91-8560-8361948b7b44/r">LangSmith: successful run</a><a href="https://smith.langchain.com/public/e55a6147-55c7-4004-b33f-336da6bce6d9/r">LangSmith: failed run</a></footer>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -282,7 +282,7 @@ function drawBoard() {           // the booked visits first, then what each call
     const state = row && row.decision !== "NOT CALLED" ? row.decision : who.id === live ? "" : now?.calls[who.id]?.outcome || "";
     return `<td class="${state} ${who.id === live ? "live" : ""}" data-t="${time}"><b>${esc(who.name)}</b><small>${words(who.appliance)}</small>${who.id === live || state ? `<span class="tag">${who.id === live ? "On the phone" : words(state)}</span>` : ""}${row && state === row.decision ? `<p>${esc(row.reason)}</p>` : ""}</td>`;
   }).join("") + "</tr>").join("") + "</table>";
-  $("waiting").innerHTML = "<b>Waiting list</b>" + day.waiting.map(w => { const d = now?.decisions[w.id]; return `<span class="${d?.decision || ""} ${w.id === live ? "live" : ""}">${esc(w.name)}, ${words(w.appliance).replace(/^[A-Z][a-z]/, m => m.toLowerCase())}${w.id === live ? ": on the phone" : d?.decision === "FILLED" ? `: got ${d.slot.split("|")[1]}` : `, ${w.days_waiting} days`}</span>`; }).join("");
+  $("waiting").innerHTML = "<b>Waiting list</b>" + day.waiting.map(w => { const d = now?.decisions[w.id]; return `<span class="${d?.decision || ""} ${w.id === live ? "live" : ""}">${esc(w.name)}, ${words(w.appliance).replace(/^[A-Z][a-z]/, m => m.toLowerCase())}${w.id === live ? ": on the phone" : d?.decision === "FILLED" ? `: got ${d.slot.split("|")[1]}` : `, ${w.days_waiting} day${w.days_waiting === 1 ? "" : "s"}`}</span>`; }).join("");
 }
 $("start").onclick = () => begin(false);
 $("auto").onclick = () => { if (!now?.ask && !auto) return begin(true); auto = !auto; buttons(); if (auto && !busy) reply(now.suggested); };      // plays the whole call, also from the start
@@ -301,4 +301,5 @@ fetch("/api/day").then(r => r.json()).then(d => {
   document.documentElement.style.setProperty("--above", `${$("phone").offsetTop}px`);      // so the phone always fits on the screen
 }).catch(() => status("The server did not answer. Please reload the page."));
 </script>
+<script defer src="/_vercel/insights/script.js"></script>
 </html>
