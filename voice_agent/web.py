@@ -5,15 +5,19 @@ import uuid
 import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
 from pydantic import BaseModel
 
 from .graph import build_graph, new_day
 from .run import SCRIPT, config_for, save_output, schedule_rows, scripted_answer
+from .speech import language, sentences, spoken
 from .store import BOOKINGS, CUSTOMERS, ONLINE, ROOT, TECHNICIANS, WAITLIST
 
 app = FastAPI()
 graph = build_graph()
+if (ROOT / "web" / "audio").is_dir():      # online, the web host serves these files itself
+    app.mount("/audio", StaticFiles(directory=ROOT / "web" / "audio"))
 NOTE = "Online demo: scripted replies use the 7B model's own recorded answers, and your own words are read with phrase rules. The full version is on GitHub."
 
 
@@ -28,6 +32,12 @@ class Reply(BaseModel):
     earlier: list[str | dict | None] = []
 
 
+def speech(state: dict, ask: dict | None) -> dict[str, str]:
+    """How to read the newest lines aloud, sentence by sentence. The page speaks only what is new."""
+    lines = [text for call in list(state["calls"].values())[-2:] for who, text in call["transcript"] if who == "agent"] + [(ask or {}).get("say") or ""]
+    return {part: spoken(part, language(part)) for line in lines for part in sentences(line) if part}
+
+
 def view(run_id: str, state: dict) -> dict:
     """What the page needs to draw: the open question, the call so far, the schedule and the human queue."""
     waiting = state.get("__interrupt__")
@@ -35,7 +45,7 @@ def view(run_id: str, state: dict) -> dict:
     if not waiting and not ONLINE:
         save_output({"run_id": run_id, **state})
     cid = (ask or {}).get("customer_id") or next(reversed(state["calls"]), None)     # after the last call, keep showing it
-    return {"run_id": run_id, "ask": ask, "suggested": scripted_answer(ask) if ask else None,
+    return {"run_id": run_id, "ask": ask, "suggested": scripted_answer(ask) if ask else None, "speech": speech(state, ask),
             "customer": CUSTOMERS.get(cid), "transcript": state["calls"].get(cid, {}).get("transcript", []),
             "calls": state["calls"], "decisions": state["decisions"], "handoffs": state["handoffs"], "human": state["human"],
             "schedule": schedule_rows(state) if state["decisions"] else [], "names": {c: p["name"] for c, p in CUSTOMERS.items()}}

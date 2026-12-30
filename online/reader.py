@@ -57,16 +57,26 @@ SIGNS = dict(zip("ािीुूेैोौॉंँ", "a i i u u e ai o au o 
 # ---- questions ----
 QUESTION = re.compile(r"how (much|long|many)|do you|can i|will i|is there|are you|(which|what) .*\?|kitn[aei]|kya |क्या |कितन", re.I)
 ANSWERS = [     # id of the passage, words that point to it, and its Hindi answer. The English answer is the passage itself.
-    ("price-3", r"(?=.*(\bac\b|एसी|air con))(?=.*(gas|गैस))", ""), ("price-4", r"(?=.*(fridge|refrigerator|फ्रिज))(?=.*(gas|गैस))", ""),
-    ("price-2", r"(?=.*(\bac\b|एसी))(?=.*(service|servicing|cleaning|सर्विस|सफाई))", ""), ("price-5", r"thermostat", ""), ("price-6", r"drain pump", ""),
-    ("price-7", r"(?=.*(washing|वॉशिंग))(?=.*(cleaning|सफाई))", ""), ("price-8", r"\belement|एलिमेंट", ""), ("price-9", r"magnetron", ""),
-    ("price-10", r"filter|फिल्टर|फ़िल्टर", ""), ("price-11", r"backlight", ""), ("price-12", r"spray arm", ""),
+    ("price-3", r"(?=.*(\bac\b|एसी|air con))(?=.*(gas|गैस))", "एसी में गैस भरने का दाम ₹2,499 है। लीक की जाँच इसमें शामिल है।"),
+    ("price-4", r"(?=.*(fridge|refrigerator|फ्रिज))(?=.*(gas|गैस))", "फ्रिज में गैस भरने का दाम ₹2,199 है।"),
+    ("price-2", r"(?=.*(\bac\b|एसी))(?=.*(service|servicing|cleaning|सर्विस|सफाई))", "एसी की सर्विस और सफ़ाई का दाम ₹599 है।"),
+    ("price-5", r"thermostat", "फ्रिज का थर्मोस्टेट बदलने का दाम ₹1,150 है। पार्ट इसमें शामिल है।"),
+    ("price-6", r"drain pump", "वॉशिंग मशीन का ड्रेन पंप बदलने का दाम ₹1,350 है। पार्ट इसमें शामिल है।"),
+    ("price-7", r"(?=.*(washing|वॉशिंग))(?=.*(cleaning|सफाई))", "वॉशिंग मशीन की पूरी सफ़ाई का दाम ₹699 है।"),
+    ("price-8", r"\belement|एलिमेंट", "गीज़र का हीटिंग एलिमेंट बदलने का दाम ₹950 है। पार्ट इसमें शामिल है।"),
+    ("price-9", r"magnetron", "माइक्रोवेव का मैग्नेट्रॉन बदलने का दाम ₹1,800 है। पार्ट इसमें शामिल है।"),
+    ("price-10", r"filter|फिल्टर|फ़िल्टर", "वॉटर प्यूरीफायर के फ़िल्टर बदलने का दाम ₹1,250 है।"),
+    ("price-11", r"backlight", "टीवी की बैकलाइट ठीक करने का दाम ₹2,300 है।"),
+    ("price-12", r"spray arm", "डिशवॉशर का स्प्रे आर्म बदलने का दाम ₹850 है। पार्ट इसमें शामिल है।"),
     ("faq-5", r"(?=.*(cancel|reschedul|रद्द))(?=.*(charge|free|fee|pais|paise|चार्ज|पैसे))", "विज़िट से 2 घंटे पहले तक रद्द करना या समय बदलना मुफ़्त है। उसके बाद ₹299 लगते हैं।"),
     ("faq-3", r"warrant|guarant|वारंटी|गारंटी", "मरम्मत पर 30 दिन की और नए पुर्ज़ों पर 90 दिन की वारंटी है।"),
     ("faq-4", r"\bupi\b|\bcard\b|\bpay\b|payment|यूपीआई|पेमेंट|कार्ड|भुगतान", "काम पूरा होने के बाद आप UPI, कार्ड या नकद से पैसे दे सकते हैं।"),
     ("faq-1", r"sunday|working hours|timings?|itva+r|raviva+r|रविवार|इतवार|कब खुल", "टेक्नीशियन सोमवार से शनिवार, सुबह 9 से शाम 6 बजे तक आते हैं। रविवार को छुट्टी रहती है।"),
     ("faq-7", r"original|genuine|asli|असली|ओरिजिनल", "हाँ, हम ब्रांड के असली पुर्ज़े लगाते हैं। न मिलने पर टेक्नीशियन पहले आपसे पूछता है।"),
     ("faq-8", r"how long|kitna (time|samay|der)|kitni der|कितनी देर|कितना (समय|टाइम)", "ज़्यादातर मरम्मत 45 से 90 मिनट में हो जाती है।"),
+    ("faq-6", r"which appliances|do you (repair|fix)|theek karte|ठीक करते", "हम फ्रिज, एसी, वॉशिंग मशीन, गीज़र, डिशवॉशर, टीवी, माइक्रोवेव और वॉटर प्यूरीफायर ठीक करते हैं।"),
+    ("faq-9", r"(need|have) to be (at )?home|ghar (par|pe) (rehna|hona)|घर पर (रहना|होना)", "हाँ, पूरी विज़िट के दौरान घर पर कोई बड़ा व्यक्ति होना चाहिए।"),
+    ("faq-10", r"prepare|taiya+ri|तैयारी", "मशीन के आसपास की जगह खाली रखें। बिल या मॉडल नंबर हो, तो पास रखें।"),
     ("faq-2", r"(?!.*(repair|मरम्मत|रिपेयर|thee?k kar)).*(visit.*(cost|charge|fee)|charge|fees\b|चार्ज|शुल्क|फीस)", "विज़िट का शुल्क ₹299 है। मरम्मत करवाने पर यह नहीं लगता।"),
 ]
 
@@ -146,13 +156,19 @@ def read_reply(reply: str, customer: dict, slot: str, asked_for: list[str]) -> R
         is_dangerous=False, customer_question=find_question(text))
 
 
+def fixed_answer(source: str, language: str) -> str:
+    hindi = next(a[2] for a in ANSWERS if a[0] == source)
+    if language == "hi":
+        return hindi
+    text = next(doc.page_content for doc in load_passages() if doc.id == source)
+    return text.split("? ", 1)[-1] if source.startswith("faq") else re.sub(r"^Price of (.+): (₹[\d,]+)\. (.+)$", r"\1 costs \2. \3", text)
+
+
 def answer_question(question: str, language: str) -> dict:
     """The same job as answer_question in voice_agent/rag.py: an answer from the FAQ or price list, or none."""
     if recorded := RECORDED["questions"].get(f"{language}: {question}"):
         return recorded
-    source, _, hindi = next((a for a in ANSWERS if re.match(a[1], question, re.I) or (not a[1].startswith("(?") and re.search(a[1], question, re.I))), (None, "", ""))
+    source = next((a[0] for a in ANSWERS if re.search(a[1] if not a[1].startswith("(?") else "^" + a[1], question, re.I)), None)
     if not source:
         return {"question": question, "answered": False, "answer": None, "sources": []}
-    text = next(doc.page_content for doc in load_passages() if doc.id == source)
-    answer = text.split("? ", 1)[-1] if source.startswith("faq") else re.sub(r"^Price of (.+): (₹[\d,]+)\. (.+)$", r"\1: \2. \3", text)
-    return {"question": question, "answered": True, "answer": hindi if language == "hi" and hindi else answer, "sources": [source]}
+    return {"question": question, "answered": True, "answer": fixed_answer(source, language), "sources": [source]}

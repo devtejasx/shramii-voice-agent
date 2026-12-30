@@ -127,19 +127,37 @@ document.querySelectorAll("[data-key]").forEach(b => b.onclick = () => reply(b.d
 function status(text, kind = "") { $("status").textContent = text; $("status").className = kind; }
 
 // ---- the agent speaks ----
+let clips = {}, playing = null;  // recorded sentences, and the one we hear now
+const voices = {};               // the best voice of this browser for each language
+const cut = text => text.trim().split(/(?<=[।.?!])\s+/);      // the same cut as sentences() in speech.py
+const isNatural = v => /natural/i.test(v?.name || "");
+function chooseVoices() {        // Edge has natural Indian voices. The old Windows voices (Heera, Ravi, David...) are the last choice.
+  const rank = v => 8 * isNatural(v) + 4 * /google/i.test(v.name) + 2 * /IN$/i.test(v.lang) + /female|swara|neerja|lekha|veena/i.test(v.name) - 5 * /^Microsoft (?!.*natural)/i.test(v.name);
+  for (const lang of ["hi", "en"]) voices[lang] = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => rank(b) - rank(a))[0];
+}
+chooseVoices(); speechSynthesis.onvoiceschanged = chooseVoices;
+function hush() { speechSynthesis.cancel(); playing?.pause(); }
+
+function play(clip) {            // true when it was heard, false when the file did not load
+  return new Promise(done => { playing = clip; clip.onended = clip.onpause = () => done(true); clip.onerror = () => done(false); clip.play().catch(() => done(false)); });
+}
 function say(text, lang) {       // false when the voice got stuck. Some voices never report the end, so there is always a time limit.
   return new Promise(done => {
     const u = saying = new SpeechSynthesisUtterance(text);      // kept in a variable, or Chrome may drop it before its end
-    u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    u.lang = lang === "hi" ? "hi-IN" : "en-IN"; if (voices[lang]) u.voice = voices[lang]; u.rate = 0.95;
     let limit = setTimeout(() => { done(false); speechSynthesis.cancel(); }, 3000);
     u.onstart = () => { clearTimeout(limit); limit = setTimeout(() => { done(false); speechSynthesis.cancel(); }, 3000 + text.length * 120); };
     u.onend = u.onerror = () => { clearTimeout(limit); done(true); };
     speechSynthesis.speak(u);
   });
 }
-async function speak(lines, lang, mine) {
-  for (const part of lines.flatMap(t => t.split(/(?<=[।.?!])\s+/)))      // short parts, because Chrome cuts long speech off
-    if (!$("sound").checked || mine !== turn || !await say(part, lang)) return;
+async function speak(lines, lang, mine) {      // one sentence after another, because Chrome cuts long speech off
+  const parts = lines.flatMap(cut).map(text => ({text, clip: clips[text] && !isNatural(voices[lang]) ? new Audio(`audio/${clips[text]}`) : null}));
+  for (const {text, clip} of parts) {
+    if (!$("sound").checked || mine !== turn) return;
+    if (clip && await play(clip)) continue;
+    if (mine !== turn || !await say(now.speech[text] || text, lang)) return;      // now.speech has "nine to eleven" for "9 to 11"
+  }
 }
 async function talk(before, mine) {
   for (const [cid, call] of Object.entries(now.calls)) {
@@ -154,7 +172,7 @@ async function talk(before, mine) {
 // ---- the customer answers ----
 async function post(url, body) {
   const mine = ++turn, before = now, started = Date.now();
-  speechSynthesis.cancel(); mic?.abort(); mic = hears = null; busy = true; buttons();
+  hush(); mic?.abort(); mic = hears = null; busy = true; buttons();
   if (typeof body.reply === "string" || body.reply === null) $("talk").insertAdjacentHTML("beforeend", bubble("customer", body.reply ?? "(no answer)"));
   $("talk").insertAdjacentHTML("beforeend", `<div class="line typing" aria-hidden="true"><i></i><i></i><i></i></div>`); $("talk").scrollTop = 1e6; $("text").value = "";
   const tick = () => status(`Agent is thinking, ${Math.round((Date.now() - started) / 1000)} s`, "busy");
@@ -178,7 +196,7 @@ function begin(withScript) { auto = withScript; now = null; given = []; picked =
 function listen() {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Rec) return status("Speech input needs Chrome or Edge. Please type instead.");
-  auto = false; turn++; speechSynthesis.cancel();      // or the mic would hear the agent
+  auto = false; turn++; hush();      // or the mic would hear the agent
   let kept = $("text").value.trim(), started;
   const rec = mic = hears = new Rec();
   const fail = why => { if (mic === rec) mic = null; status(`Mic problem: ${why}. You can type instead.`); buttons(); };
@@ -273,7 +291,9 @@ $("fill").onclick = () => $("text").value = now.suggested || "";
 $("send").onclick = () => $("text").value.trim() && reply($("text").value.trim());
 $("decide").onclick = () => reply(Object.fromEntries([...document.querySelectorAll("[data-id]")].map(d => [d.dataset.id, {action: d.querySelector("select").value, note: d.querySelector("input").value || "No note"}])));
 $("mic").onclick = () => mic ? stopListening() : listen();
-$("again").onclick = () => idle();
+$("again").onclick = () => { turn++; hush(); idle(); };
+$("sound").onchange = () => $("sound").checked || hush();
+fetch("audio/clips.json").then(r => r.ok ? r.json() : {}).then(c => clips = c).catch(() => {});
 
 fetch("/api/day").then(r => r.json()).then(d => {
   day = d; d.bookings.forEach(c => $("who").add(new Option(`${c.id} ${c.name}`, c.id)));
