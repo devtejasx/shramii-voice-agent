@@ -1,9 +1,12 @@
 """The agent must say names, numbers, times and prices the way a person does."""
+import json
+
 import pytest
 
+from voice.sentences import every_sentence
 from voice_agent.messages import say
 from voice_agent.speech import HINDI, language, number, sentences, spoken
-from voice_agent.store import CUSTOMERS
+from voice_agent.store import CUSTOMERS, ROOT
 
 
 @pytest.mark.parametrize("text, lang, said", [
@@ -32,3 +35,11 @@ def test_a_hindi_call_has_no_latin_letters_or_digits_left():
 def test_sentences_and_language():
     assert sentences("Thank you. Goodbye.") == ["Thank you.", "Goodbye."]
     assert language("धन्यवाद।") == "hi" and language("Thank you.") == "en"
+
+
+def test_every_fixed_sentence_has_a_clip():
+    """Fails when a line is changed and voice/record.py was not run again."""
+    folder = ROOT / "web" / "audio"
+    clips = json.loads((folder / "clips.json").read_text(encoding="utf-8"))
+    assert set(clips) == set(every_sentence())
+    assert all((folder / file).stat().st_size > 2000 for file in clips.values())

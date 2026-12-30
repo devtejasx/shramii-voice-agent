@@ -5,14 +5,14 @@ MESSAGES = {
     "menu": {
         "en": "Hello {name}, this is HomeFix. Your {appliance} repair is booked for tomorrow, from {slot}. "
               "Press 1 to confirm the visit, 2 to cancel it, or 3 to reschedule.",
-        "hi": "नमस्ते {name} जी, मैं HomeFix से बोल रही हूँ। कल {slot} के बीच हमारा टेक्नीशियन {appliance} ठीक करने आएगा। "
-              "विज़िट पक्की करने के लिए 1 दबाएँ, रद्द करने के लिए 2 दबाएँ, और समय बदलने के लिए 3 दबाएँ।",
+        "hi": "नमस्ते {name} जी, मैं HomeFix की तरफ़ से बोल रही हूँ। कल {slot} के बीच हमारा टेक्नीशियन {appliance} ठीक करने आएगा। "
+              "विज़िट पक्की करने के लिए 1, रद्द करने के लिए 2, और समय बदलने के लिए 3 दबाएँ।",
     },
     "offer": {
         "en": "Hello {name}, this is HomeFix. You are on our waiting list, and a {appliance} repair slot has opened tomorrow, from {slot}. "
               "Press 1 to take it, 2 to say no, or 3 to ask for another time.",
-        "hi": "नमस्ते {name} जी, मैं HomeFix से बोल रही हूँ। आप हमारी वेटिंग लिस्ट में हैं, और कल {slot} के बीच {appliance} ठीक करने का समय खाली हुआ है। "
-              "यह समय लेने के लिए 1 दबाएँ, मना करने के लिए 2 दबाएँ, और दूसरे समय के लिए 3 दबाएँ।",
+        "hi": "नमस्ते {name} जी, मैं HomeFix की तरफ़ से बोल रही हूँ। आप हमारी वेटिंग लिस्ट में हैं, और कल {slot} के बीच {appliance} ठीक करने का समय खाली हुआ है। "
+              "यह समय लेने के लिए 1, मना करने के लिए 2, और दूसरे समय के लिए 3 दबाएँ।",
     },
     "confirmed": {"en": "Thank you, your visit is confirmed.", "hi": "धन्यवाद, आपकी विज़िट पक्की हो गई है।"},
     "cancelled": {"en": "Your visit is cancelled. There is no charge. Goodbye.",

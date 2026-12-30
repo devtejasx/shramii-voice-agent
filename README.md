@@ -4,6 +4,7 @@ AI/ML intern assignment for Shramii, by Tejas Nagmote.
 
 A home appliance repair service has 10 visits tomorrow, 3 technicians and 4 people on a waiting list. This project calls every customer, collects the visit details in Hindi or English, answers questions from a FAQ, and builds a schedule in which every decision has a one-line reason. All data is made up.
 
+- **Live demo:** [homefix-voice-agent.vercel.app](https://homefix-voice-agent.vercel.app) (it runs [without the model and the databases](#the-online-version))
 - **Results for the 8 test cases:** [output/test_cases.md](output/test_cases.md)
 - Result of a full day: [output/schedule.md](output/schedule.md) and [output/result.json](output/result.json)
 - Flow diagram: [docs/graph.svg](docs/graph.svg), also shown below
@@ -22,6 +23,7 @@ A home appliance repair service has 10 visits tomorrow, 3 technicians and 4 peop
 | Detail agent | [detail.py](voice_agent/detail.py) | Free text to JSON with LangChain structured output, asks again only for what is missing |
 | FAQ agent | [rag.py](voice_agent/rag.py) | Finds passages, answers from them, or passes the question to a human |
 | Decision agent | [decision.py](voice_agent/decision.py) | Builds the schedule, offers free slots, lists cases for a human |
+| Speech | [speech.py](voice_agent/speech.py), [voice/](voice) | Writes names, numbers, times and prices the way they are spoken, and records the agent's sentences |
 | Databases | [databases.py](voice_agent/databases.py), [schema.sql](db/schema.sql) | Reads the day from PostgreSQL, saves the results to PostgreSQL and MongoDB |
 | Test cases | [testcases.py](voice_agent/testcases.py), [test_cases.json](data/test_cases.json) | Runs the 8 cases from the assignment |
 
@@ -73,6 +75,15 @@ A free web host cannot run a 7B model, so the public page is a demo of the same 
 - **No databases.** Nothing a visitor types is saved.
 
 The checks for danger, time and "do not call me" are the same code. To judge the language part, please use the laptop version.
+
+## The voice
+
+Browsers read "₹299", "9 से 11" or an English name inside a Hindi sentence badly, and Windows has no Hindi voice at all. So:
+
+- [speech.py](voice_agent/speech.py) turns `कल सुबह 9 से 11 बजे` into `कल सुबह नौ से ग्यारह बजे`, `₹2,499` into words, and names into Hindi letters.
+- The fixed sentences are recorded clips in `web/audio`, made once with the open voice model [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). [voice/record.py](voice/record.py) makes them again and lists the words I had to correct by hand.
+- I let speech recognisers for Hindi and for Indian English listen to several voices, and took `hf_beta` for Hindi and `af_bella` for English, the only voice that said "HomeFix" clearly every time. They also showed me lines to rephrase: "HomeFix से" was hard to understand, and "HomeFix की तरफ़ से" is not.
+- In Edge the page uses Microsoft's natural Indian voices. A sentence without a clip, such as a free answer from the model, is read by the best voice the browser has.
 
 ## Choices I made
 
